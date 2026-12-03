@@ -73,7 +73,6 @@ a { color: var(--accent); text-underline-offset: 3px; }
 .big .odo-wrap { font-family: var(--serif); font-size: 56px; font-weight: 700; line-height: .95; color: var(--accent); font-variant-numeric: tabular-nums; }
 .big .of { font-size: 18px; font-weight: 600; color: var(--ink-2); }
 .big .of small { font-size: 14px; font-weight: 500; color: var(--ink-3); }
-.pct { font-family: var(--mono); font-size: 22px; font-weight: 600; color: var(--ink); }
 .bar { display: flex; height: 14px; border-radius: 999px; background: var(--tint); box-shadow: inset 0 0 0 1px var(--rule-2); overflow: hidden; }
 .bar span { height: 100%; width: 0; transition: width .5s ease; }
 .bar .b-done { background: var(--accent); }
@@ -327,6 +326,17 @@ footer { font-size: 12.5px; color: var(--ink-3); max-width: 80ch; padding-top: 2
 .send .send-actions button.pill { cursor: pointer; font-family: inherit; }
 .vault { border: 1px solid var(--rule-2); border-radius: 10px; padding: 16px 18px; background: var(--tint); display: flex; flex-direction: column; gap: 10px; }
 .vault.locked { background: var(--band); border-color: var(--band-rule); }
+.vault.vsave { background: none; border-style: dashed; padding: 12px 16px; }
+.vault.vsave.open { background: var(--tint); border-style: solid; padding: 16px 18px; }
+.vtoggle { display: inline-flex; align-items: center; gap: 10px; align-self: flex-start; font-size: 14.5px; font-weight: 600; cursor: pointer; }
+.vtoggle input { width: 18px; height: 18px; margin: 0; accent-color: var(--accent); cursor: pointer; }
+.saveask { position: fixed; top: 16px; left: 50%; z-index: 1000; width: min(440px, calc(100vw - 32px)); transform: translateX(-50%); display: flex; flex-direction: column; gap: 12px; padding: 16px 18px; border: 1px solid var(--rule-2); border-radius: 12px; background: var(--bg); box-shadow: 0 18px 50px -18px rgba(0,0,0,.35); animation: saveask-in .32s cubic-bezier(.2,1.4,.4,1); }
+.saveask p { margin: 0; display: flex; flex-direction: column; gap: 4px; font-size: 13.5px; color: var(--ink-2); }
+.saveask b { font-size: 15px; color: var(--ink); }
+.saveask .vrow { display: flex; gap: 10px; }
+.saveask.out { opacity: 0; transform: translate(-50%, -8px); transition: opacity .2s, transform .2s; }
+@keyframes saveask-in { from { opacity: 0; transform: translate(-50%, -14px) scale(.96); } }
+@media (prefers-reduced-motion: reduce) { .saveask { animation: none; } }
 .vault h3 { margin: 0; font-size: 15px; font-weight: 700; }
 .vault p { margin: 0; font-size: 13.5px; color: var(--ink-2); max-width: 74ch; }
 .vault .vrow { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; }
@@ -541,22 +551,21 @@ body { font-family: var(--sans); letter-spacing: -.005em; }
 
 /* Progress */
 .progress {
-  grid-area: meter; display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 1fr); grid-template-areas: "top bar" "top legend" "cheer cheer";
+  grid-area: meter; display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 1fr); grid-template-areas: "top bar" "top legend";
   gap: 22px 64px; align-items: center; padding: 36px 40px 30px; background: var(--panel); border: 0; border-radius: 24px; box-shadow: none; overflow: hidden;
 }
 .progress .eyebrow { font-family: var(--mono); font-size: 11px; font-weight: 500; letter-spacing: .14em; text-transform: uppercase; }
 .p-top { grid-area: top; align-items: flex-end; }
 .big { gap: 10px; margin-top: 10px; }
 .big .odo-wrap { font-family: var(--display); font-weight: 200; font-size: 112px; line-height: .86; letter-spacing: -.04em; padding-right: .04em; }
-.big .odo-src, .pct .odo-src, .big .odo-strip, .pct .odo-strip { background: linear-gradient(100deg, var(--g-deep), var(--g-mid) 55%, var(--g-end)); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; }
+.big .odo-src, .big .odo-strip { background: linear-gradient(100deg, var(--g-deep), var(--g-mid) 55%, var(--g-end)); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; }
 /* Each reel strip carries its slice of one shared gradient, so the number reads as a single continuous fill. */
-.big .odo-strip, .pct .odo-strip { background-size: calc(var(--n, 1) * var(--cw)) var(--odo-h); background-repeat: repeat-y; background-position: calc(var(--i, 0) * var(--cw) * -1) 0; }
+.big .odo-strip { background-size: calc(var(--n, 1) * var(--cw)) var(--odo-h); background-repeat: repeat-y; background-position: calc(var(--i, 0) * var(--cw) * -1) 0; }
 /* Odometer reels. The real number stays in .odo-src (for the app and screen readers); .odo is the visual. */
 .odo-wrap { position: relative; display: inline-flex; }
 :root.odo-on .odo-src { position: absolute; inset: 0; opacity: 0; pointer-events: none; overflow: hidden; white-space: nowrap; }
 .odo { display: inline-flex; font-variant-numeric: tabular-nums; --odo-h: 1em; --cw: calc(1ch + var(--odo-ls, 0em)); }
 .big .odo { --odo-h: .86em; --odo-ls: -.04em; }
-.pct .odo { --odo-ls: -.03em; }
 .legend .odo { --odo-ls: -.02em; }
 .odo-cell { display: inline-flex; flex-direction: column; flex: none; width: var(--cw); height: var(--odo-h); overflow: hidden; overflow: visible clip; transition: width .32s cubic-bezier(.2,.8,.2,1); }
 .odo-cell.odo-fix { width: auto; }
@@ -565,7 +574,6 @@ body { font-family: var(--sans); letter-spacing: -.005em; }
 .odo-strip > span { display: block; height: var(--odo-h); line-height: var(--odo-h); text-align: center; }
 .big .of { font-family: var(--display); font-size: 20px; font-weight: 300; color: var(--ink-3); }
 .big .of small { font-size: 15px; }
-.pct { font-family: var(--display); font-size: 44px; font-weight: 300; letter-spacing: -.03em; line-height: 1; }
 .bar { grid-area: bar; align-self: end; height: 10px; border-radius: 999px; background: color-mix(in srgb, var(--bg) 75%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--g-mid) 10%, transparent); }
 .bar .b-done { background: linear-gradient(90deg, var(--g-deep), var(--g-end)); }
 .legend { grid-area: legend; align-self: start; }
@@ -599,7 +607,7 @@ body { font-family: var(--sans); letter-spacing: -.005em; }
 /* Steps: numbered sections with more room between them. */
 .page > .inner { gap: 64px; }
 .step { display: flex; flex-direction: column; gap: 14px; }
-#step1 { position: relative; z-index: 5; } /* the state list opens over Step 2 */
+#step1 { position: relative; z-index: 5; } /* the state list opens over the next step */
 .step-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 .step-num { font-family: var(--mono); font-size: 11px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--accent-ink); background: var(--accent); padding: 4px 10px; border-radius: 999px; }
 .step-head h2 { margin: 0; font-family: var(--display); font-size: clamp(24px, 3vw, 30px); font-weight: 600; letter-spacing: -.01em; }
@@ -753,7 +761,7 @@ html::-webkit-scrollbar { display: none; }
 @media (max-width: 960px) {
   .band .inner { grid-template-columns: minmax(0, 1fr); grid-template-areas: "intro" "collage" "meter"; gap: 44px; padding-top: 32px; }
   .collage { justify-self: start; max-width: 440px; }
-  .progress { grid-template-columns: minmax(0, 1fr); grid-template-areas: "top" "bar" "legend" "cheer"; gap: 18px; }
+  .progress { grid-template-columns: minmax(0, 1fr); grid-template-areas: "top" "bar" "legend"; gap: 18px; }
 }
 @media (max-width: 640px) {
   .band .inner { padding-bottom: 48px; }
@@ -763,7 +771,6 @@ html::-webkit-scrollbar { display: none; }
   .region { max-width: none; }
   .progress { border-radius: 18px; }
   .big .odo-wrap { font-size: 84px; }
-  .pct { font-size: 34px; }
   .progress { padding: 26px 22px 22px; }
   .ticker-track span { font-size: 28px; padding: 0 22px; }
   .group-head { flex-wrap: wrap; }
@@ -787,7 +794,7 @@ html::-webkit-scrollbar { display: none; }
       <svg width="30" height="30" viewBox="0 0 30 30"><circle cx="7.5" cy="7.5" r="6.5" fill="#1F3FD1"/><path d="M22.5 1 29 7.5 22.5 14 16 7.5z" fill="#F2AE2A"/><path d="M1 16a13 13 0 0 1 13 13H1z" fill="#FF4A1C"/><rect x="16" y="16" width="13" height="13" rx="1.5" fill="currentColor"/></svg>
       <span>Opt-Out Tracker</span>
     </a>
-    <nav class="navlinks" aria-label="Main"><a href="#tracker" data-v="tracker">Tracker</a><a href="#motivation" data-v="motivation">Motivation</a><a href="#resources" data-v="resources">Resources</a><a href="#contact" data-v="contact">Contact</a></nav>
+    <nav class="navlinks" aria-label="Main"><a href="#tracker" data-v="tracker">Tracker</a><a href="#motivation" data-v="motivation">Motivation</a><a href="#policy" data-v="policy">Policy</a><a href="#resources" data-v="resources">Resources</a><a href="#contact" data-v="contact">Contact</a></nav>
     <div class="tools">
       <button class="tool" id="lockBtn" type="button" hidden>
         <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>
@@ -813,7 +820,7 @@ html::-webkit-scrollbar { display: none; }
   <div class="mnav-head"><span class="eyebrow">Pages</span>
     <button class="tool icon" id="mnavClose" type="button" aria-label="Close menu"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
   </div>
-  <a href="#tracker" data-v="tracker">Tracker</a><a href="#motivation" data-v="motivation">Motivation</a><a href="#resources" data-v="resources">Resources</a><a href="#contact" data-v="contact">Contact</a>
+  <a href="#tracker" data-v="tracker">Tracker</a><a href="#motivation" data-v="motivation">Motivation</a><a href="#policy" data-v="policy">Policy</a><a href="#resources" data-v="resources">Resources</a><a href="#contact" data-v="contact">Contact</a>
   <a class="mnav-src" href="https://github.com/dontcarryanumbrella/optout-tracker" target="_blank" rel="noopener">Source code on GitHub ↗</a>
 </nav>
 <div class="view" id="view-tracker">
@@ -821,7 +828,7 @@ html::-webkit-scrollbar { display: none; }
   <div class="inner">
     <div class="intro">
       <h1><span class="h-line">Opt-Out</span> <span class="h-line h-2">Tracker</span></h1>
-      <p>A simple, organized data check list to opt out from major public data brokers. Search for yourself on each site first and opt out only where you’re listed. Your progress is saved in this browser.</p>
+      <p>A simple check list to opt out from major public data brokers that accept requests from residents of any state</p>
     </div>
     <div class="collage">
       <div class="tower" aria-hidden="true">
@@ -841,7 +848,6 @@ html::-webkit-scrollbar { display: none; }
           <div class="eyebrow">Cleared</div>
           <div class="big"><span class="odo-wrap"><span id="doneCount" class="odo-src">0</span><span class="odo" aria-hidden="true"></span></span><span class="of">/ <span id="reqCount">36</span> <small>sites</small></span></div>
         </div>
-        <div class="pct odo-wrap"><span id="pct" class="odo-src">0%</span><span class="odo" aria-hidden="true"></span></div>
       </div>
       <div class="bar" aria-hidden="true"><span class="b-done" id="barDone"></span><span class="b-wait" id="barWait"></span><span class="b-attn" id="barAttn"></span></div>
       <ul class="legend">
@@ -850,7 +856,6 @@ html::-webkit-scrollbar { display: none; }
         <li><span class="lg-label"><i class="k attn"></i>Needs action</span><b class="odo-wrap"><span id="lgAttn" class="odo-src">0</span><span class="odo" aria-hidden="true"></span></b></li>
         <li><span class="lg-label"><i class="k todo"></i>Not started</span><b class="odo-wrap"><span id="lgTodo" class="odo-src">0</span><span class="odo" aria-hidden="true"></span></b></li>
       </ul>
-      <p class="cheer" id="cheerLine"></p>
     </section>
   </div>
 </header>
@@ -859,7 +864,6 @@ html::-webkit-scrollbar { display: none; }
   <div class="inner">
     <section class="step" id="step1" aria-labelledby="step1Title">
       <div class="step-head"><span class="step-num">Step 1</span><h2 id="step1Title">Choose your state</h2></div>
-      <p class="step-lede">It sets the legal deadlines the tracker uses for your requests.</p>
       <div class="region" id="regionBox">
         <button class="rp-trigger empty" id="regionBtn" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="regionPanel" aria-labelledby="regionLbl regionVal">
           <span class="rp-pin" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></span>
@@ -876,34 +880,24 @@ html::-webkit-scrollbar { display: none; }
       <details class="lawnote" id="lawNote" aria-live="polite" hidden></details>
     </section>
 
-    <section class="step" id="step2" aria-labelledby="step2Title">
-      <div class="step-head"><span class="step-num">Step 2</span><h2 id="step2Title">Create a passphrase</h2></div>
-      <p class="step-lede">It locks your name, contact details and notes, which fill in your request emails. They’re saved only in this browser, encrypted, and the passphrase itself is never saved or sent.</p>
-      <div class="vault" id="vaultBox" aria-live="polite"></div>
-
-    </section>
-
     <section class="step" id="profileBox" aria-labelledby="step3Title">
-      <div class="step-head"><span class="step-num">Step 3</span><h2 id="step3Title">Enter your information</h2><span class="sumhint" id="profileHint"></span></div>
-      <p class="step-lede">Each site’s details include a ready-to-send email that cites your state’s law and the broker’s own privacy policy. Fill these in once and every draft uses them.</p>
-      <details class="more-info"><summary>More information</summary><p class="step-lede">They’re saved only in this browser, always encrypted with your passphrase, and go only into emails you choose to send. Skip anything you’d rather not share: each email asks for what that broker’s opt-out needs, and leaves a placeholder for anything you haven’t saved, to fill in before you send. Don’t save your date of birth or ID numbers here; type them into the email only where a broker asks.</p></details>
+      <div class="step-head"><span class="step-num">Step 2</span><h2 id="step3Title">Enter your information</h2></div>
+      <p class="step-lede">Enter your information to automatically fill out opt-out request emails. </p>
       <p class="pgate" id="profileGate" hidden></p>
       <div class="profile-form" id="profileForm" hidden>
         <div class="pgrid" id="profileFields"></div>
         <div class="inline prefs">
           <div class="field wide"><label class="eyebrow" for="pf-mailer">Open drafts in</label><select id="pf-mailer"></select></div>
           <p class="hint acct" id="pf-acct"></p>
-          <div class="field wide"><label class="eyebrow" for="pf-method">For each site, start with</label>
-            <select id="pf-method"><option value="email">Email, where the address is confirmed</option><option value="diy">Doing it myself</option></select></div>
         </div>
       </div>
+      <details class="more-info"><summary>More information</summary><p class="step-lede">Your information stays in this browser and is cleared when you close the page. You have the option to save your information with encryption.</p></details>
+      <div class="vault" id="vaultBox" aria-live="polite"></div>
     </section>
 
-    <div class="ticker" aria-hidden="true"><div class="ticker-track"><span>Your data is not for sale</span><i></i><span class="alt">Opt out now</span><i class="o"></i><span>Your data is not for sale</span><i></i><span class="alt">Opt out now</span><i class="o"></i><span>Your data is not for sale</span><i></i><span class="alt">Opt out now</span><i class="o"></i><span>Your data is not for sale</span><i></i><span class="alt">Opt out now</span><i class="o"></i><span>Your data is not for sale</span><i></i><span class="alt">Opt out now</span><i class="o"></i><span>Your data is not for sale</span><i></i><span class="alt">Opt out now</span><i class="o"></i><span>Your data is not for sale</span><i></i><span class="alt">Opt out now</span><i class="o"></i><span>Your data is not for sale</span><i></i><span class="alt">Opt out now</span><i class="o"></i></div></div>
 
     <div class="step-intro">
-      <div class="step-head"><span class="step-num">Step 4</span><h2>Opt out, site by site</h2></div>
-      <p class="step-lede">Search for yourself on each site, then opt out where you’re listed. Start at the top: those sites matter most.</p>
+      <div class="step-head"><span class="step-num">Step 3</span><h2>Opt out, site by site</h2></div>
     </div>
 
     <div class="toolbar">
@@ -949,8 +943,8 @@ html::-webkit-scrollbar { display: none; }
 
     <section class="checkin" aria-labelledby="checkinTitle">
       <div class="ci-text">
-        <h3 id="checkinTitle">One reminder, not dozens</h3>
-        <p>Add a single repeating check-in to your calendar. When it goes off, open this tracker and work through <b>Needs action</b>. It already knows every site’s dates. <span id="ciSoon"></span></p>
+        <h3 id="checkinTitle">Remind Me</h3>
+        <p>Remind yourself to work through <b>Needs action</b>. <span id="ciSoon"></span></p>
       </div>
       <div class="ci-controls">
         <label class="field"><span class="eyebrow">Check in</span>
@@ -962,7 +956,7 @@ html::-webkit-scrollbar { display: none; }
       <div class="msg" id="calMsg" role="status"></div>
     </section>
 
-    <footer><p><span class="colophon-mark">Colophon</span>Site list adapted from <a href="https://github.com/yaelwrites/Big-Ass-Data-Broker-Opt-Out-List" target="_blank" rel="noopener">BADBOOL</a> (the Big-Ass Data Broker Opt-Out List) by Yael Grauer and contributors, September 2026 update, licensed under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a>. Some sites are left out, and the instructions, contacts and response times were rewritten and checked; this adapted list is shared under the same license. Specific information including what to have ready, promised response times, and contacts are personally discovered and verified, updated October 2026. Request emails were customized to each broker’s privacy policy and state laws. A promised time is what the broker says, not a legal requirement. State deadlines and the list of sites registered in California were checked October 21, 2026; this isn't legal advice. A submitted form doesn't confirm removal, so search again once the promised time has passed.</p><p class="credits"></p><p class="legal-links"><a href="#privacy">Privacy Policy</a><a href="#terms">Terms of Use</a><a href="#contact">Contact</a><a href="https://github.com/dontcarryanumbrella/optout-tracker" target="_blank" rel="noopener">Source code on GitHub</a></p></footer>
+    <footer><p><span class="colophon-mark">Colophon</span>Site list adapted from <a href="https://github.com/yaelwrites/Big-Ass-Data-Broker-Opt-Out-List" target="_blank" rel="noopener">BADBOOL</a> (the Big-Ass Data Broker Opt-Out List) by Yael Grauer and contributors, September 2026 update, licensed under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a>. Some sites are left out, and the instructions, contacts and response times were rewritten and checked; this adapted list is shared under the same license. Specific information including what to have ready, promised response times, and contacts are personally discovered and verified, updated October 2026. Request emails were customized to each broker’s privacy policy and state laws. State deadlines and the list of sites registered in California were checked October 21, 2026; this isn't legal advice. A submitted form doesn't confirm removal, so search again once the promised time has passed.</p><p class="credits"></p><p class="legal-links"><a href="#privacy">Privacy Policy</a><a href="#terms">Terms of Use</a><a href="#contact">Contact</a><a href="https://github.com/dontcarryanumbrella/optout-tracker" target="_blank" rel="noopener">Source code on GitHub</a></p></footer>
   </div>
 </div>
 
@@ -1190,7 +1184,8 @@ html::-webkit-scrollbar { display: none; }
 .rs-left{margin:14px 0 0;font-size:13.5px;color:var(--ink-2)}
 /* Privacy Policy and Terms of Use: one readable column */
 .legal{max-width:72ch;padding:72px 0 24px}
-.legal h1{font-family:var(--display);font-size:clamp(36px,5vw,60px);font-weight:600;letter-spacing:-.02em;line-height:1;margin:14px 0 0}
+/* One page-title style for every page (the tracker's home title stays larger and lighter) */
+.legal h1,.pg-title{font-family:var(--display);font-weight:600;font-size:clamp(44px,6.2vw,88px);line-height:.95;letter-spacing:-.03em;margin:14px 0 0;max-width:16ch}
 .legal .updated{font-family:var(--mono);font-size:12.5px;color:var(--ink-3);margin:16px 0 0}
 .legal p b{color:var(--ink);font-weight:600}
 .legal h2{font-family:var(--display);font-size:24px;font-weight:600;letter-spacing:-.01em;margin:44px 0 0}
@@ -1245,6 +1240,147 @@ html::-webkit-scrollbar { display: none; }
 .nb-admit li i::before{content:"";display:block;height:100%;width:calc(var(--v) / 120 * 100%);border-radius:inherit;background:var(--accent);transform-origin:left;transition:scale 1.1s cubic-bezier(.2,.8,.2,1);transition-delay:calc(var(--n) * 70ms)}
 .nb-src{margin:18px 0 0;font-size:12px;line-height:1.6;color:var(--ink-3);max-width:110ch}
 .nb-src a{color:var(--ink-2)}
+/* fairness: the framework's three wrongs, each with its own colour and the heist shape that matches it */
+:root{--fx-dom:var(--signal);--fx-dom-ink:#C42F0A;--fx-sub:var(--accent);--fx-sub-ink:var(--accent);--fx-arb:var(--gold);--fx-arb-ink:#8A5A00}
+:root[data-theme="dark"]{--fx-dom-ink:#FF7A55;--fx-arb-ink:#F0B840}
+.fx-dom{--c:var(--fx-dom);--ci:var(--fx-dom-ink)}.fx-sub{--c:var(--fx-sub);--ci:var(--fx-sub-ink)}.fx-arb{--c:var(--fx-arb);--ci:var(--fx-arb-ink)}
+.hl-blue{--c:var(--accent)}.hl-red{--c:var(--signal)}.hl-ink{--c:var(--ink)}
+.h-hero h1 .fx-t{padding:0;border-radius:0;font-weight:inherit;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.st-k .fx-t{padding:0 3px}
+.fx .lede{max-width:68ch;font-size:17px}
+.fx-t{color:var(--ink);font-weight:600;text-decoration:none;background:linear-gradient(transparent 58%,color-mix(in srgb,var(--c) 30%,transparent) 58%);padding:0 2px;border-radius:2px}
+a.fx-t:hover{background:color-mix(in srgb,var(--c) 26%,transparent)}
+.fx-rows{margin-top:44px;display:flex;flex-direction:column;gap:14px}
+.fx-row{display:grid;grid-template-columns:minmax(200px,280px) minmax(0,1fr);gap:20px 40px;padding:30px 32px;border-radius:18px;background:linear-gradient(100deg,color-mix(in srgb,var(--c) 11%,var(--bg)) 0%,var(--bg) 62%);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 28%,var(--rule));scroll-margin-top:96px}
+.fx-row:target{box-shadow:inset 0 0 0 2px var(--c)}
+.fx-key h3{margin:14px 0 0;font-family:var(--display);font-size:clamp(26px,2.6vw,34px);font-weight:600;letter-spacing:-.02em;line-height:1;color:var(--ci)}
+.fx-tie{margin:12px 0 0;font-family:var(--mono);font-size:11px;letter-spacing:.04em;line-height:1.5;color:var(--ink-3)}
+.fx-row > p{margin:0;color:var(--ink-2);font-size:16px;line-height:1.65;max-width:64ch}
+.fx-glyph{display:block;width:30px;height:30px;background:var(--c)}
+.fx-dom .fx-glyph{border-radius:50%}
+.fx-sub .fx-glyph{height:16px;margin-top:14px;border-radius:15px 15px 0 0}
+.fx-arb .fx-glyph{clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);width:24px;height:32px;margin-top:-2px}
+.fx-end{margin-top:28px;display:flex;justify-content:space-between;align-items:end;gap:20px 40px;flex-wrap:wrap;padding-top:28px;border-top:2px solid var(--ink)}
+.fx-end p{margin:0;max-width:44ch;font-family:var(--display);font-size:clamp(21px,2.2vw,27px);font-weight:500;letter-spacing:-.01em;line-height:1.3;color:var(--ink)}
+.fx-end a{font-weight:600;white-space:nowrap}
+@media (max-width:760px){.fx-row{grid-template-columns:1fr;padding:24px 22px}}
+/* footnotes and the source list at the foot of the page */
+sup.fn{font-size:.68em;line-height:0;margin-left:2px;vertical-align:super}
+sup.fn a{font-family:var(--mono);font-weight:600;color:var(--accent);text-decoration:none;padding:0 1px}
+sup.fn a:hover{text-decoration:underline}
+.src{padding:48px 0 8px;border-top:1px solid var(--rule)}
+.src h2{margin:0;font-family:var(--mono);font-size:11px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3)}
+.src ol{margin:16px 0 0;padding-left:22px;display:flex;flex-direction:column;gap:8px;font-size:13px;line-height:1.55;color:var(--ink-3);max-width:110ch}
+.src li::marker{font-family:var(--mono);color:var(--accent)}
+.src li{scroll-margin-top:96px}
+.src li:target{color:var(--ink)}
+.src a{color:var(--ink-2)}
+/* map switch: today, or with one federal law */
+.db-modebar{display:flex;align-items:center;gap:10px 16px;flex-wrap:wrap;margin-top:28px}
+.db-mode{display:inline-flex;gap:2px;padding:3px;background:var(--tint);border:1px solid var(--rule);border-radius:999px}
+.db-mode button{all:unset;cursor:pointer;padding:7px 15px;border-radius:999px;font-size:13px;font-weight:500;color:var(--ink-3)}
+.db-mode button[aria-pressed=true]{background:var(--bg);color:var(--ink);box-shadow:0 1px 2px color-mix(in srgb,var(--shade) 12%,transparent),0 0 0 1px var(--rule)}
+.db-mode button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.db-mode-note{font-family:var(--mono);font-size:11px;letter-spacing:.04em;color:var(--ink-3)}
+.usmap .st{transition:fill .9s ease,filter .15s}
+.tile{transition:background-color .9s ease,color .9s ease}
+#dashboard.db-future .usmap .st{fill:var(--accent);stroke:var(--bg);stroke-width:1}
+#dashboard.db-future .usmap text{fill:#fff}
+#dashboard.db-future .tile{background:var(--accent);color:#fff;box-shadow:none;outline:0}
+#dashboard.db-future .usmap,#dashboard.db-future .tilemap{pointer-events:none}
+#dashboard.db-future .db-legend{opacity:.35;transition:opacity .6s}
+#dashboard.db-future .bills{display:none}
+/* recommendations, set like provisions of a bill */
+.pv-list{margin-top:44px;border-top:2px solid var(--ink)}
+.pv{display:grid;grid-template-columns:64px minmax(0,1fr) 260px;gap:20px 40px;padding:40px 0;border-bottom:1px solid var(--rule-2);scroll-margin-top:96px}
+.pv-num{font-family:var(--mono);font-size:15px;font-weight:600;color:var(--ci);padding-top:7px;white-space:nowrap}
+.pv h3{margin:0;font-family:var(--display);font-size:clamp(24px,2.4vw,32px);font-weight:600;letter-spacing:-.02em;line-height:1.1}
+.pv-body p{margin:14px 0 0;color:var(--ink-2);font-size:16px;line-height:1.65;max-width:62ch}
+.pv-margin{border-left:1px solid var(--rule-2);padding-left:22px}
+.pv-head{padding-bottom:22px;border-bottom:1px solid var(--rule)}
+.pv-body .pv-kicker{margin:0 0 10px;font-size:12.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--ci)}
+.pv-body .pv-q{margin:12px 0 0;font-size:18px;color:var(--ink-3)}
+.pv-blk h4{margin:28px 0 0;font-family:var(--mono);font-size:11px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3)}
+.pv-blk p:first-of-type{margin-top:8px}
+.pv-bills{list-style:none;margin:2px 0 0;padding:0;display:flex;flex-direction:column;gap:12px}
+.pv-bills b{display:block;font-weight:600}
+.pv-bills span{display:block;margin-top:3px;font-size:13px;line-height:1.45;color:var(--ink-3)}
+.pv-margin dl{margin:0;display:flex;flex-direction:column;gap:16px}
+.pv-margin dt{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3)}
+.pv-margin dd{margin:5px 0 0;font-size:14px;line-height:1.45;color:var(--ink)}
+.pv-tag{display:inline-flex;align-items:center;gap:8px;font-weight:600;color:var(--ci);text-decoration:none}
+.pv-tag:hover{text-decoration:underline}
+.pv-tag i{display:block;width:11px;height:11px;background:var(--c);flex:none}
+.fx-dom .pv-tag i{border-radius:50%}
+.fx-sub .pv-tag i{height:6px;border-radius:6px 6px 0 0}
+.fx-arb .pv-tag i{width:9px;height:12px;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}
+.st-date{margin:0;font-family:var(--mono);font-size:11px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3)}
+.st-story{margin:36px 0 0;font-family:var(--display);font-size:24px;font-weight:600;letter-spacing:-.01em}
+.st-lead{margin:14px 0 0;max-width:52ch;font-family:var(--display);font-size:clamp(20px,2vw,25px);line-height:1.45;letter-spacing:-.01em;color:var(--ink)}
+.st-body{margin:18px 0 0;max-width:68ch;font-size:16px;line-height:1.75;color:var(--ink-2)}
+.st-h3{margin:56px 0 0;font-family:var(--display);font-size:24px;font-weight:600;letter-spacing:-.01em}
+.st-harms{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px 40px;margin-top:22px;padding-top:24px;border-top:1px solid var(--rule)}
+.st-k{font-family:var(--mono);font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--ink)}
+.st-harm p{margin:10px 0 0;font-size:15px;line-height:1.7;color:var(--ink-2)}
+.st-end{margin:56px 0 0;max-width:68ch;padding-left:18px;border-left:3px solid var(--ink);font-size:16px;line-height:1.7;color:var(--ink)}
+@media (max-width:860px){.st-harms{grid-template-columns:1fr}}
+.req{margin-left:3px;color:var(--accent);font-weight:700}
+.ca-label{margin:32px 0 0;font-family:var(--mono);font-size:11px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3)}
+.ca-claim{margin:12px 0 0;padding:2px 0 2px 22px;border-left:3px solid var(--ink);max-width:44ch;font-family:var(--display);font-size:clamp(21px,2.1vw,27px);line-height:1.35;letter-spacing:-.01em;color:var(--ink)}
+.ca-points{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));max-width:980px;gap:28px 40px;margin-top:40px;padding-top:28px;border-top:1px solid var(--rule)}
+.ca-n{font-family:var(--mono);font-size:12px;font-weight:600;color:var(--ink-3)}
+.ca h4{margin:8px 0 0;font-size:17px;font-weight:600;letter-spacing:-.005em;color:var(--ink)}
+.ca-point p,.ca-resp p,.ca-card p{margin:8px 0 0;font-size:15px;line-height:1.7;color:var(--ink-2)}
+.ca-h3{margin:64px 0 0;font-family:var(--display);font-size:24px;font-weight:600;letter-spacing:-.01em}
+.ca-body{margin:14px 0 0;max-width:68ch;font-size:16px;line-height:1.75;color:var(--ink-2)}
+.ca-fw{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin-top:32px;border-top:2px solid var(--ink)}
+.ca-card{padding:26px 40px 8px 0}
+.ca-card.ca-ours{padding:26px 0 8px 40px;border-left:1px solid var(--rule-2)}
+.ca-tag{margin:0 0 14px;display:flex;align-items:center;justify-content:space-between;gap:12px;font-family:var(--mono);font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--ink)}
+.ca-ours .ca-tag{color:var(--fx-sub-ink,var(--accent))}
+.ca-tag span{display:inline-flex;align-items:center;gap:6px}
+.ca-tag small{font-size:10px;letter-spacing:.1em;color:var(--ink-3)}
+.ca-g{display:block;width:11px;height:11px;flex:none;margin-right:2px}
+.ca-g-blk{border-radius:2px;background:var(--ink)}
+.ca-g-dom{border-radius:50%;background:var(--fx-dom)}
+.ca-g-sub{height:6px;border-radius:6px 6px 0 0;background:var(--fx-sub)}
+.ca-g-arb{width:9px;height:12px;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);background:var(--fx-arb)}
+.ca-ours .ca-g-arb{margin-right:6px}
+.ca-card dl{margin:20px 0 0;display:grid;gap:14px}
+.ca-card dt{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3)}
+.ca-card dd{margin:4px 0 0;font-size:14.5px;line-height:1.5;color:var(--ink)}
+.ca-svg{display:block;width:100%;max-width:340px;height:auto;margin:0 0 18px;overflow:visible}
+.ca-svg .ca-node rect{fill:var(--bg);stroke:var(--k);stroke-width:1.4}
+.ca-svg .ca-arrows{fill:none;stroke:var(--ink-3);stroke-width:1.2;stroke-linecap:round;stroke-linejoin:round}
+.ca-svg .ca-ok circle{fill:var(--ok)}.ca-svg .ca-ok path{fill:none;stroke:var(--bg);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.ca-svg .ca-lbl text{font-family:var(--mono);font-size:11px;fill:var(--ink-2);text-anchor:middle}
+.ca-svg .ca-lbl .ca-sub{font-size:9.5px;fill:var(--ink-3)}
+.ca-svg .ca-fulcrum{fill:var(--rule-2)}.ca-svg .ca-beam{stroke:var(--ink-3);stroke-width:2;stroke-linecap:round}
+.ca-svg .ca-heavy{fill:var(--ink)}.ca-svg .ca-light{fill:var(--accent)}
+.ca-split{margin:28px 0 0;max-width:68ch;padding:16px 20px;border-radius:12px;background:var(--tint);font-size:15px;line-height:1.7;color:var(--ink-2)}
+.ca-split b{color:var(--ink)}
+.ca-resp{list-style:none;margin:20px 0 0;padding:0;max-width:76ch}
+.ca-resp li{display:grid;grid-template-columns:44px minmax(0,1fr);padding:22px 0;border-top:1px solid var(--rule)}
+.ca-resp li:last-child{border-bottom:1px solid var(--rule)}
+.ca-resp .ca-n{padding-top:3px;color:var(--accent)}
+.ca-resp h4{margin:0}
+@media (max-width:860px){.ca-points,.ca-fw{grid-template-columns:1fr}.ca-card,.ca-card.ca-ours{padding:24px 0 8px;border-left:0}.ca-card.ca-ours{border-top:1px solid var(--rule-2)}.ca-resp li{grid-template-columns:34px minmax(0,1fr)}}
+.pv-cmp{width:100%;max-width:62ch;margin-top:26px;border-collapse:collapse;font-size:14px}
+.pv-cmp th,.pv-cmp td{text-align:left;padding:11px 14px 11px 0;border-bottom:1px solid var(--rule);vertical-align:top;line-height:1.45}
+.pv-cmp thead th{font-family:var(--mono);font-size:10.5px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3);border-bottom:1px solid var(--ink);padding-top:0}
+.pv-cmp tbody th{font-family:var(--mono);font-size:12px;font-weight:500;color:var(--ink-3);width:22%}
+.pv-cmp td{color:var(--ink-2)}
+.pv-cmp td:last-child{color:var(--ink);font-weight:600}
+@media (max-width:860px){.pv{grid-template-columns:1fr;gap:14px;padding:32px 0}.pv-num{padding-top:0}.pv-margin{border-left:0;padding:16px 0 0;border-top:1px solid var(--rule)}}
+/* policy hero: the cursor trail of the three framework shapes */
+#view-policy .h-hero{position:relative;overflow:hidden}
+#view-policy .h-hero-text{position:relative;z-index:1}
+.trail{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.trail i{position:absolute;left:0;top:0;width:var(--s);height:var(--s);margin:calc(var(--s) / -2) 0 0 calc(var(--s) / -2);will-change:transform,opacity}
+.trail .t-dom{border-radius:50%;background:var(--fx-dom)}
+.trail .t-sub{height:calc(var(--s) / 2);border-radius:var(--s) var(--s) 0 0;background:linear-gradient(160deg,var(--g-end),var(--g-mid) 55%,var(--g-deep))}
+.trail .t-blk{border-radius:3px;background:var(--ink)}
+.trail .t-arb{width:calc(var(--s) * .78);height:calc(var(--s) * 1.06);clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);background:linear-gradient(180deg,#F6BE3E 50%,#E39B12 50%)}
 #numbers{overflow-anchor:none}
 #numbers:not(.nb-on) .nb-admit li i::before{scale:0 1;transition:none}
 @media (max-width:960px){.h-hero{grid-template-columns:1fr}.heist{justify-self:start;max-width:460px}.nb-grid{grid-template-columns:1fr 1fr}.nb-hero{grid-column:1/-1;grid-row:auto}.nb-admit ul{grid-template-columns:1fr}}
@@ -1257,10 +1393,9 @@ html::-webkit-scrollbar { display: none; }
   <div class="h-wrap">
     <section class="h-hero">
       <div class="h-hero-text">
-      <span class="eyebrow">Why this tracker exists</span>
-      <h1>Your life is <em>already</em> for sale.</h1>
-      <p>Your name, home address, phone number, age, relatives and past addresses are gathered from public records, apps and purchases, assembled into a profile, and sold by people-search sites to anyone who looks you up. Follow that data through its lifecycle and see where the law lets you opt out.</p>
-      <div class="h-ctas"><a class="pill primary" href="#lifecycle">Trace the lifecycle</a><a class="pill" href="#dashboard">See the state dashboard</a></div>
+      <h1><span class="fx-t hl-blue">The Problem Statement</span></h1>
+      <p>The lack of uniform privacy protections and standardized data broker opt-out mechanisms in the U.S. leaves individuals with unequal rights and imposes unreasonable burdens on those seeking to exercise control over their personal information, which is collected without meaningful consent.</p>
+      <div class="h-ctas"><a class="pill primary" href="#danger">Understand why</a></div>
       </div>
       <div class="heist" aria-hidden="true">
         <i class="hs-shadow" style="left: 6cqw; width: 50cqw"></i><i class="hs-shadow" style="left: 66cqw; width: 16cqw"></i>
@@ -1271,20 +1406,125 @@ html::-webkit-scrollbar { display: none; }
         <div class="hs-cursor"><svg width="22" height="24" viewBox="0 0 22 24"><path d="M2 2l17 8.2-7.4 1.9L8 19.6z" fill="var(--signal)" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg><span>data broker</span></div>
       </div>
     </section>
-
+    <section class="h-sec st" id="danger">
+      <span class="eyebrow"><span class="h-num">01</span> </span>
+      <h2>A knock at the door.</h2>
+      <p class="st-lead">On a Sunday afternoon in July 2020, a man posing as a delivery driver came to the New Jersey home of U.S. District Judge Esther Salas. Her 20-year-old son, Daniel Anderl, answered the door and was shot and killed. Her husband, Mark, was gravely wounded.<sup class="fn"><a href="#src-1" aria-label="Source 1">1</a>,<a href="#src-2" aria-label="Source 2">2</a></sup></p>
+      <p class="st-body">The gunman, a lawyer who had once appeared before her court, had found the family’s home address and other personal information on the internet.<sup class="fn"><a href="#src-1" aria-label="Source 1">1</a></sup> In response, New Jersey passed Daniel’s Law, and in December 2022 Congress enacted the Daniel Anderl Judicial Security and Privacy Act, which lets federal judges keep their personal information out of public databases and restricts data brokers from reselling it.<sup class="fn"><a href="#src-2" aria-label="Source 2">2</a></sup> Those protections cover judges and certain public officials. Most people have no equivalent.</p>
+      <p class="st-end">Anyone can buy or freely obtain your information to do the following:</p>
+      <div class="st-harms">
+        <div class="st-harm">
+          <span class="st-k"><span class="fx-t hl-red">Physical harm</span></span>
+          <p>There are other cases similar to the Salas attack. In June 2025, the man charged with killing Minnesota state representative Melissa Hortman and her husband carried a notebook listing 11 people-search sites, alongside the home addresses of dozens of lawmakers.<sup class="fn"><a href="#src-3" aria-label="Source 3">3</a></sup></p>
+        </div>
+        <div class="st-harm">
+          <span class="st-k"><span class="fx-t hl-red">Fraud</span></span>
+          <p>Data sold for marketing can also reach scammers. In 2021, the marketing company Epsilon admitted selling data on more than 30 million consumers to fraud schemes, many aimed at older Americans, and agreed to pay $150 million.<sup class="fn"><a href="#src-4" aria-label="Source 4">4</a></sup></p>
+        </div>
+        <div class="st-harm">
+          <span class="st-k"><span class="fx-t hl-red">Exploitation</span></span>
+          <p>Personal information can enable businesses to exploit individuals’ financial circumstances and vulnerabilities. A 2013 Senate investigation found brokers selling consumer lists with names such as “Rural and Barely Making It” and “Credit Crunched: City Families,” which it warned likely appeal to sellers of high-cost loans.<sup class="fn"><a href="#src-5" aria-label="Source 5">5</a></sup></p>
+        </div>
+      </div>
+    </section>
     <section class="h-sec" id="lifecycle">
-      <span class="eyebrow"><span class="h-num">01</span> · Lifecycle of your data</span>
-      <h2>From everyday records to a profile anyone can buy</h2>
-      <p class="lede">Choose a stage to see what happens to your information and who holds a copy.</p>
+      <span class="eyebrow"><span class="h-num">02</span> </span>
+      <h2>Lifecycle of your data</h2>
+      <p class="lede">How does the problem arise?</p>
       <div class="lc-steps" role="tablist" id="lcSteps"></div>
       <div class="lc-panel" id="lcPanel" role="tabpanel"></div>
     </section>
+      <div class="nb-admit">
+        <div class="nb-admit-head"><h3>What registered brokers told California they do<sup class="fn"><a href="#src-6" aria-label="Source 6">6</a></sup></h3></div>
+        <ul id="nbAdmit"></ul>
+      </div>
 
+    <section class="h-sec" id="numbers">
+      <span class="eyebrow"><span class="h-num">03</span> </span>
+      <h2>The data broker industry</h2>
+      <p class="lede">How widespread is the problem?</p>
+      <div class="nb-grid">
+        <div class="nb-hero">
+          <span class="nb-k">At least</span>
+          <b class="nb-big" data-count="750">750</b>
+          <p>data broker groups identified from four states in the U.S. as of April 2025.<sup class="fn"><a href="#src-7" aria-label="Source 7">7</a></sup></p>
+        </div>
+        <div class="nb-card"><b class="nb-big" data-count="2.5" data-dec="1" data-suf="B">2.5B</b><p>consumers worldwide that one broker, Acxiom, could reach.<sup class="fn"><a href="#src-8" aria-label="Source 8">8</a></sup></p></div>
+        <div class="nb-card"><b class="nb-big" data-count="30" data-pre="$" data-suf="B">$30B</b><p>projected annual spending by U.S. marketers on data, data services, and supporting infrastructure in 2026.<sup class="fn"><a href="#src-9" aria-label="Source 9">9</a></sup></p></div>
+        <div class="nb-card"><b class="nb-big" data-count="64" data-suf="%">64%</b><p>of 250 audited data brokers had design features that made exercising privacy rights substantially more difficult.<sup class="fn"><a href="#src-10" aria-label="Source 10">10</a></sup></p></div>
+        <div class="nb-card nb-signal"><b class="nb-big"><span id="nbNoLaw" data-count="32">32</span><small> of 51</small></b><p>places (50 states plus Washington, DC) lack a comprehensive consumer privacy law in effect.<sup class="fn"><a href="#src-11" aria-label="Source 11">11</a></sup></p></div>
+      </div>
+    </section>
+
+
+
+    <section class="h-sec fx" id="fairness"><span class="eyebrow"><span class="h-num">04</span></span>
+      <h2>Why this is a fairness problem</h2>
+      <p class="lede">Relational egalitarianism holds that justice requires people to relate to one another as equal moral beings, free from <a class="fx-t fx-dom" href="#fx-dom">domination</a>, <a class="fx-t fx-sub" href="#fx-sub">subordination</a> and <a class="fx-t fx-arb" href="#fx-arb">arbitrary barriers</a> to exercising their rights. Privacy is essential to this relationship because the ability of one party to collect and exploit another’s personal information without meaningful consent creates an unequal distribution of power determined by wealth, time, and place of residence.</p>
+      <div class="fx-rows">
+        <div class="fx-row fx-dom" id="fx-dom">
+          <div class="fx-key"><i class="fx-glyph" aria-hidden="true"></i><h3>Domination</h3></div>
+          <p>Data brokers collect, aggregate and sell personal information without individuals’ meaningful consent. Individuals often have limited means to discover what information is held about them, contest their profiles or refuse the sale of their data. This relationship constitutes <span class="fx-t fx-dom">a form of domination</span> because companies exercise power over individuals without being meaningfully accountable to them.</p>
+        </div>
+        <div class="fx-row fx-sub" id="fx-sub">
+          <div class="fx-key"><i class="fx-glyph" aria-hidden="true"></i><h3>Subordination</h3></div>
+          <p>Even where privacy rights exist, exercising them demands considerable time and effort. Opt-out procedures often lack standardization and incorporate design features that make them difficult to navigate. Commercial opt-out services offer an alternative at a financial cost, making privacy protection more accessible to those with greater resources. When the ability to exercise privacy rights becomes contingent upon financial resources and available time, individuals with fewer resources are placed in <span class="fx-t fx-sub">a subordinate position</span> with less effective control over their personal information.</p>
+        </div>
+        <div class="fx-row fx-arb" id="fx-arb">
+          <div class="fx-key"><i class="fx-glyph" aria-hidden="true"></i><h3>Arbitrary barrier</h3></div>
+          <p>In the absence of federal-level privacy protections, individuals interacting with the same data broker industry are afforded different legal rights depending on their state of residence. From a relational egalitarian perspective, geography constitutes <span class="fx-t fx-arb">an arbitrary barrier</span> because it determines an individual's ability to resist corporate power without any morally relevant justification for such unequal treatment.</p>
+        </div>
+      </div>
+      <div class="fx-end">
+        <p>From this perspective, a just policy must ensure that individuals have both the legal rights and the practical means to exercise control over their personal information.</p>
+        <a href="#policy">See the policy recommendations <span aria-hidden="true">→</span></a>
+      </div>
+    </section>
+
+    <section class="h-cta" id="act">
+      <div><span class="eyebrow" style="color:var(--accent-2)">Call to action</span><h2>Don't wait for the law</h2><p>Use the rights you already have.</p></div>
+      <ol>
+        <li><a href="#tracker"><span><span>01</span>Send opt-out requests now</span>→</a></li>
+        <li><a href="#policy"><span><span>02</span>See the policy recommendations</span>→</a></li>
+      </ol>
+    </section>
+    <section class="src" id="sources" aria-labelledby="srcTitle">
+      <h2 id="srcTitle">Sources</h2>
+      <ol>
+        <li id="src-1">United States Courts, <a href="https://www.uscourts.gov/data-news/judiciary-news/2021/12/02/judicial-security-bill-advances-judge-who-lost-son-urges-final-passage" target="_blank" rel="noopener">Judicial Security Bill Advances: Judge Who Lost Son Urges Final Passage</a> (December 2, 2021).</li>
+        <li id="src-2">Esther Salas and Robin L. Rosenberg, <a href="https://judicature.duke.edu/articles/in-daniels-name/" target="_blank" rel="noopener">In Daniel’s Name</a>, <i>Judicature</i> 107, no. 2 (2023).</li>
+        <li id="src-3">The Record, <a href="https://therecord.media/alleged-killer-minnesota-lawmaker-data-brokers-list" target="_blank" rel="noopener">Alleged killer of Minnesota lawmaker had list of data brokers</a> (June 2025), citing the FBI affidavit.</li>
+        <li id="src-4">U.S. Department of Justice, <a href="https://www.justice.gov/opa/pr/marketing-company-agrees-pay-150-million-facilitating-elder-fraud-schemes" target="_blank" rel="noopener">Marketing Company Agrees to Pay $150 Million for Facilitating Elder Fraud Schemes</a> (January 2021).</li>
+        <li id="src-5">Senate Committee on Commerce, Science, and Transportation, majority staff, <a href="https://www.commerce.senate.gov/services/files/0d2b3642-6221-4888-a631-08f2f255b577" target="_blank" rel="noopener">A Review of the Data Broker Industry: Collection, Use, and Sale of Consumer Data for Marketing Purposes</a> (December 18, 2013).</li>
+        <li id="src-6"><a href="https://cppa.ca.gov/data_broker_registry/" target="_blank" rel="noopener">California Data Broker Registry</a> (2026 filings, downloaded October 2026; brokers self-report).</li>
+        <li id="src-7">Privacy Rights Clearinghouse, <a href="https://privacyrights.org/resources-tools/reports/why-are-hundreds-data-brokers-not-registering-states" target="_blank" rel="noopener">Why Are Hundreds of Data Brokers Not Registering in States?</a> (2025; registry data from early April 2025).</li>
+        <li id="src-8"><a href="https://web.archive.org/web/20260712085527/https://marketing.acxiom.com/rs/982-LRE-196/images/Acxiom%20Global%20Data.pdf" target="_blank" rel="noopener">Acxiom global data brochure</a> (archived copy).</li>
+        <li id="src-9">Winterberry Group, Outlook for Advertising, Marketing and Data 2026 (January 2026), as reported by <a href="https://www.mediapost.com/publications/article/412060/winterberry-26-us-admarketing-forecast-94.html" target="_blank" rel="noopener">MediaPost</a>.</li>
+        <li id="src-10">Stanford RegLab, <a href="https://reglab.stanford.edu/publications/privacy-without-remedy/" target="_blank" rel="noopener">Compliance Assessment: Privacy Without Remedy</a> (June 2026).</li>
+        <li id="src-11">State count from the <a href="#dashboard">map on the Policy page</a>, which cites its own sources.</li>
+      </ol>
+    </section>
+    <div class="h-foot">Opt-Out Tracker · <a href="#privacy">Privacy Policy</a> · <a href="#terms">Terms of Use</a></div>
+  </div>
+</div>
+
+<div class="view" id="view-policy" hidden>
+  <div class="h-wrap">
+    <section class="h-hero">
+      <div class="h-hero-text">
+      <span class="eyebrow">Policy</span>
+      <h1>Policy <em>recommendations</em></h1>
+      <div class="h-ctas"></div>
+      </div>
+    </section>
     <section class="h-sec" id="dashboard">
-      <span class="eyebrow"><span class="h-num">02</span> · Legislation dashboard</span>
+      <span class="eyebrow"><span class="h-num">01</span></span>
       <div class="db-top">
-        <h2>Where you can opt out today</h2>
+        <h2>Current policy landscape</h2>
         <div class="db-stats" id="dbStats"></div>
+      </div>
+      <div class="db-modebar">
+        <div class="db-mode" id="dbMode" role="group" aria-label="Map view"><button type="button" data-mode="today" aria-pressed="true">Today</button><button type="button" data-mode="future" aria-pressed="false">With a federal registry</button></div>
       </div>
       <div class="db-grid">
         <div>
@@ -1297,51 +1537,123 @@ html::-webkit-scrollbar { display: none; }
           <div class="bills" id="bills"></div>
         </div>
       </div>
-      <p class="lede" style="font-size:12.5px;color:var(--ink-3)">The status shown here is a simplified summary, checked <span id="dbChecked">October 2026</span>, and is not legal advice. Check your state's statute before you rely on it. Sources: <a href="https://fpf.org/" target="_blank" rel="noopener">Future of Privacy Forum</a> state privacy law tracking; <a href="https://iapp.org/resources/article/us-state-privacy-legislation-tracker/" target="_blank" rel="noopener">IAPP US State Privacy Legislation Tracker</a>; each law's official state page, linked in the table.</p>
+      <p class="lede" style="font-size:12.5px;color:var(--ink-3)">The status shown here is a simplified summary, checked <span id="dbChecked">October 2026</span>. Check your state's statute before you rely on it. Sources: <a href="https://fpf.org/" target="_blank" rel="noopener">Future of Privacy Forum</a> state privacy law tracking; <a href="https://iapp.org/resources/article/us-state-privacy-legislation-tracker/" target="_blank" rel="noopener">IAPP US State Privacy Legislation Tracker</a>; each law's official state page, linked in the table.</p>
     </section>
-
-    <section class="h-sec" id="numbers">
-      <span class="eyebrow"><span class="h-num">03</span> · By the numbers</span>
-      <h2>An industry built on your file</h2>
-      <p class="lede">Nobody knows how many data brokers exist worldwide, because there is no global registry. These are the parts that can be counted.</p>
-      <div class="nb-grid">
-        <div class="nb-hero">
-          <span class="nb-k">Data brokers in the US, at least</span>
-          <b class="nb-big" data-count="750" data-suf="+">750+</b>
-          <p>data broker groups identified across five registry datasets from four states as of April 2025. Brokers that never registered anywhere aren’t counted, so the real number is higher.</p>
-          <p class="nb-note">A rough minimum · Privacy Rights Clearinghouse, 2025</p>
-        </div>
-        <div class="nb-card"><b class="nb-big" data-count="2.5" data-dec="1" data-suf="B">2.5B</b><p>consumers worldwide that one broker, Acxiom, advertised its data could reach as of 2026.</p></div>
-        <div class="nb-card"><b class="nb-big" data-count="30" data-pre="$" data-suf="B">$30B</b><p>a year on data, data services and the infrastructure to use it, US marketers’ spending in Winterberry Group’s January 2026 outlook.</p></div>
-        <div class="nb-card"><b class="nb-big" data-count="58" data-suf="M">58M</b><p>deletion requests California’s registered brokers reported receiving in 2024. They reported denying 890,712.</p></div>
-        <div class="nb-card nb-signal"><b class="nb-big"><span id="nbNoLaw" data-count="32">32</span><small> of 51</small></b><p>places (50 states plus Washington, DC) lack a comprehensive consumer privacy law in effect. A few, like Nevada, have narrower opt-out rights; elsewhere, removal is up to each broker’s own policy.</p></div>
+    <section class="h-sec" id="recommendations">
+      <span class="eyebrow"><span class="h-num">02</span></span>
+      <h2>Recommendations</h2>
+      <p class="lede">The following three policy recommendations seek to establish a more equitable system of privacy protection by ensuring that all individuals have equal legal rights, accessible means of exercising those rights and effective mechanisms for holding data brokers accountable.</p>
+      <div class="pv-list">
+        <article class="pv fx-arb" id="rec-1">
+          <div class="pv-num">§ 1</div>
+          <div class="pv-body">
+            <div class="pv-head"><p class="pv-kicker">Universal access</p><h3>Establish universal data privacy rights and a federal opt-out mechanism</h3></div>
+            <div class="pv-blk"><h4>Proposed policy</h4><p>Congress should establish a nationwide right to request the deletion of personal information held by data brokers and opt out of its future sale, regardless of an individual's state of residence. To facilitate the exercise of these rights, Congress should establish a federal data broker registry and centralized request platform administered by the Federal Trade Commission (FTC). All covered data brokers should be required to register annually and process requests submitted through the platform at no cost to individuals. Federal protections should establish a minimum standard without superseding stronger state privacy protections.</p></div>
+            <table class="pv-cmp">
+              <thead><tr><th scope="col"></th><th scope="col">Today</th><th scope="col">With a registry</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">Requests</th><td>One per broker</td><td>One</td></tr>
+                <tr><th scope="row">Cost</th><td>Your time, or a paid service</td><td>Free</td></tr>
+                <tr><th scope="row">Rights</th><td>Depend on your state</td><td>The same baseline <br>in every state</td></tr>
+              </tbody>
+            </table>
+            <div class="pv-blk"><h4>Evidence</h4><p>People use a one-step tool when it exists. More than 500,000 Californians signed up for DROP in its first eight months, and 654 data brokers are now in the system.<sup class="fn"><a href="#pvsrc-1" aria-label="Source 1">1</a></sup> No other state offers an equivalent tool.</p></div>
+            <div class="pv-blk"><h4>Regulatory precedent</h4><p>California's Delete Request and Opt-out Platform (DROP) provides an existing administrative and technical model. As of August 1, 2026, covered data brokers are required to process deletion requests through the platform.</p></div>
+            <div class="pv-blk"><h4>Implementation &amp; feasibility</h4><p>A significant legislative obstacle is disagreement over federal preemption of state privacy laws, which contributed to the difficulties surrounding the American Privacy Rights Act in 2024 and remains contested under the SECURE Data Act.<sup class="fn"><a href="#pvsrc-2" aria-label="Source 2">2</a>,<a href="#pvsrc-3" aria-label="Source 3">3</a></sup> </p><p>Most existing federal privacy laws, including HIPAA and the Gramm-Leach-Bliley Act, resolve this conflict by setting a federal floor: they override only state laws that conflict with them and preserve stricter ones.<sup class="fn"><a href="#pvsrc-2" aria-label="Source 2">2</a></sup> This recommendation follows that approach. It guarantees every resident the same baseline rights while leaving existing state protections in place, which avoids an all-or-nothing preemption fight and makes the policy more feasible to pass.</p></div>
+          </div>
+          <aside class="pv-margin"><dl><dd><a class="pv-tag" href="#fx-arb"><i></i>Arbitrary barriers</a></dd><dt>Responsible institutions</dt><dd>Congress &amp; FTC</dd><dt>In Congress</dt><dd><ul class="pv-bills"><li><b>DELETE Act (S. 1287)<sup class="fn"><a href="#pvsrc-4" aria-label="Source 4">4</a></sup></b><span>FTC registry, plus one deletion request that every broker must honor. In committee since April 2025.</span></li><li><b>SECURE Data Act (H.R. 8413)<sup class="fn"><a href="#pvsrc-3" aria-label="Source 3">3</a></sup></b><span>FTC registry, but no central deletion tool, and it would preempt state privacy laws. Introduced April 2026.</span></li></ul></dd></dl></aside>
+        </article>
+        <article class="pv fx-sub" id="rec-2">
+          <div class="pv-num">§ 2</div>
+          <div class="pv-body">
+            <div class="pv-head"><p class="pv-kicker">Procedural accessibility</p><h3>Standardize procedures for exercising privacy rights</h3></div>
+            <div class="pv-blk"><h4>Proposed policy</h4><p>Establish uniform procedural standards for exercising privacy rights, whether through the federal platform or directly with individual data brokers. All request mechanisms should be free, accessible and standardized, with requests processed within 45 days and identity verification limited to information reasonably necessary for authentication. Data brokers should be prohibited from requiring unnecessary account creation, collecting unrelated personal information or employing deceptive interface designs that discourage individuals from exercising their rights.</p></div>
+            <div class="pv-blk"><h4>Evidence</h4><p>Today the burden falls on the individual. In a 2024 Consumer Reports study, opting out by hand removed 70% of people-search profiles within a week, while paid removal services removed between 0% and 59%.<sup class="fn"><a href="#pvsrc-5" aria-label="Source 5">5</a></sup> Doing it by hand works better than automated services, but few people have the time to repeat it across hundreds of brokers.</p></div>
+            <div class="pv-blk"><h4>Regulatory precedent</h4><p>California's existing 45-day processing cycle provides a regulatory precedent for standardized deadlines.<sup class="fn"><a href="#pvsrc-6" aria-label="Source 6">6</a></sup></p></div>
+            <div class="pv-blk"><h4>Implementation &amp; feasibility</h4><p>Most of what this recommendation requires already exists in state law. Nearly every state with a comprehensive privacy law already gives businesses 45 days to respond to deletion and opt-out requests, and those laws grant broadly similar rights.<sup class="fn"><a href="#pvsrc-2" aria-label="Source 2">2</a></sup> Many brokers therefore already run request processes on this schedule, so a federal standard would mainly align them rather than build new ones.</p><p>The ban on deceptive design is not new either. The FTC already treats manipulative interfaces, often called dark patterns, as deceptive practices it can act against under its existing authority.<sup class="fn"><a href="#pvsrc-7" aria-label="Source 7">7</a></sup></p></div>
+          </div>
+          <aside class="pv-margin"><dl><dd><a class="pv-tag" href="#fx-sub"><i></i>Subordination</a></dd><dt>Responsible institutions</dt><dd>FTC</dd><dt>In Congress</dt><dd><ul class="pv-bills"><li><b>American Privacy Rights Act (2024)<sup class="fn"><a href="#pvsrc-8" aria-label="Source 8">8</a></sup></b><span>Would have required every broker to offer an online deletion and opt-out tool, plus an FTC “do not collect” registry. Stalled over preemption of state laws.</span></li></ul></dd></dl></aside>
+        </article>
+        <article class="pv fx-dom" id="rec-3">
+          <div class="pv-num">§ 3</div>
+          <div class="pv-body">
+            <div class="pv-head"><p class="pv-kicker">Corporate accountability</p><h3>Establish enforceable standards for corporate accountability</h3></div>
+            <div class="pv-blk"><h4>Proposed policy</h4><p>Require data brokers to publish annual disclosures detailing the categories of personal information collected, sources of collection, categories of recipients and intended uses. Brokers should also provide individuals with confirmation of completed privacy requests and clear explanations for denied requests. Annual compliance reports should disclose the number of requests received, fulfilled and denied, alongside average processing times and reasons for denial. The FTC should be authorized to investigate violations, conduct compliance reviews and impose civil penalties. Individuals should have access to a centralized complaint mechanism for reporting noncompliance.</p></div>
+            <div class="pv-blk"><h4>Evidence</h4><p>Registration alone does not guarantee compliance. A 2025 Privacy Rights Clearinghouse review found hundreds of brokers registered in some state registries but missing from others.<sup class="fn"><a href="#pvsrc-9" aria-label="Source 9">9</a></sup> California has fined brokers between $46,000 and $116,490 for failing to register.<sup class="fn"><a href="#pvsrc-10" aria-label="Source 10">10</a></sup></p></div>
+            <div class="pv-blk"><h4>Regulatory precedent</h4><p>California already requires data broker disclosures and has established a requirement for independent compliance audits every three years beginning in 2028.<sup class="fn"><a href="#pvsrc-11" aria-label="Source 11">11</a></sup> At the federal level, the FTC has already ordered brokers such as Gravy Analytics and Mobilewalla to stop selling sensitive location data.<sup class="fn"><a href="#pvsrc-12" aria-label="Source 12">12</a></sup></p></div>
+            <div class="pv-blk"><h4>Implementation &amp; feasibility</h4><p>The FTC would not need a new mandate to enforce these standards. It already polices unfair and deceptive practices and has brought cases against data brokers, including the orders against Gravy Analytics and Mobilewalla.<sup class="fn"><a href="#pvsrc-12" aria-label="Source 12">12</a></sup></p><p>The reporting requirements also mirror what many brokers already compile. California requires registered brokers to publish each year how many requests they received, complied with and denied, and how long they took to respond.<sup class="fn"><a href="#pvsrc-13" aria-label="Source 13">13</a></sup> A federal report would extend that practice nationwide.</p><p>Federal regulators could manage administrative cost with a risk-based enforcement approach that prioritizes brokers that handle sensitive information or demonstrate persistently low compliance rates.</p></div>
+          </div>
+          <aside class="pv-margin"><dl><dd><a class="pv-tag" href="#fx-dom"><i></i>Domination</a></dd><dt>Responsible institutions</dt><dd>FTC &amp; state attorneys general</dd><dt>In Congress</dt><dd><ul class="pv-bills"><li><b>DELETE Act (S. 1287)<sup class="fn"><a href="#pvsrc-4" aria-label="Source 4">4</a></sup></b><span>Annual registration with the FTC, enforced by the FTC.</span></li><li><b>SECURE Data Act (H.R. 8413)<sup class="fn"><a href="#pvsrc-3" aria-label="Source 3">3</a></sup></b><span>Enforced by the FTC and state attorneys general; no private right of action.</span></li></ul></dd></dl></aside>
+        </article>
       </div>
-      <div class="nb-admit">
-        <div class="nb-admit-head"><h3>What registered brokers told California they do</h3><span class="nb-k">Self-reported, 2026 registry</span></div>
-        <ul id="nbAdmit"></ul>
-      </div>
-      <p class="nb-src">Sources: Privacy Rights Clearinghouse, <a href="https://privacyrights.org/resources-tools/reports/why-are-hundreds-data-brokers-not-registering-states" target="_blank" rel="noopener">Why Are Hundreds of Data Brokers Not Registering in States?</a> (2025; registry data from early April 2025); <a href="https://cppa.ca.gov/data_broker_registry/" target="_blank" rel="noopener">California Data Broker Registry</a> (2026 filings, downloaded October 2026; brokers self-report); Control D, <a href="https://controld.com/blog/data-broker-report/" target="_blank" rel="noopener">Data Broker Report</a> (October 2026), for the 2024 deletion-request counts; <a href="https://web.archive.org/web/20260712085527/https://marketing.acxiom.com/rs/982-LRE-196/images/Acxiom%20Global%20Data.pdf" target="_blank" rel="noopener">Acxiom global data brochure</a> (archived copy); Winterberry Group, Outlook for Advertising, Marketing and Data 2026 (January 2026), as reported by <a href="https://www.mediapost.com/publications/article/412060/winterberry-26-us-admarketing-forecast-94.html" target="_blank" rel="noopener">MediaPost</a>; state count from the dashboard above.</p>
     </section>
+    <section class="h-sec ca" id="counterargument"><span class="eyebrow"><span class="h-num">03</span></span>
+      <h2>Counterargument</h2>
+      <p class="ca-label">The strongest objection</p>
+      <blockquote class="ca-claim">Unequal privacy protection does not justify government restrictions on the legitimate acquisition, retention and exchange of personal information.</blockquote>
+      <div class="ca-points">
+        <div class="ca-point"><span class="ca-n">01</span><h4>Legitimate acquisition</h4><p>When information is acquired through legitimate means, such as voluntary disclosures, public records or lawful commercial transactions, businesses may be entitled to retain and use it. The FTC found that brokers draw much of their data from government records and other publicly available sources.<sup class="fn"><a href="#pvsrc-14" aria-label="Source 14">14</a></sup> Mandatory deletion would let individuals retroactively restrict information acquired under permissible conditions.</p></div>
+        <div class="ca-point"><span class="ca-n">02</span><h4>Freedom of exchange</h4><p>Legitimately acquired information can be sold, shared or licensed through voluntary agreements, and those exchanges deserve protection from unjustified interference. In <i>Sorrell v. IMS Health</i>, the Supreme Court struck down a Vermont law restricting the sale of prescriber data, holding that creating and disseminating information is speech.<sup class="fn"><a href="#pvsrc-15" aria-label="Source 15">15</a></sup></p></div>
+      </div>
 
-    <section class="h-cta" id="act">
-      <div><span class="eyebrow" style="color:var(--accent-2)">04 · Call to action</span><h2>Don't wait for the law to catch up.</h2><p>Use the rights you already have, and press lawmakers to add the rest.</p></div>
-      <ol>
-        <li><a href="#tracker"><span><span>01</span>Send opt-out requests now</span>→</a></li>
-        <li><a href="https://www.congress.gov/members/find-your-member" target="_blank" rel="noopener"><span><span>02</span>Write to your representative</span>↗</a></li>
+      <h3 class="ca-h3">The framework behind it</h3>
+      <p class="ca-body">This counterargument is best supported by <span class="fx-t hl-ink">Robert Nozick's entitlement theory</span>, which evaluates justice according to how holdings are acquired and transferred rather than how they are ultimately distributed. Under this framework, individuals are entitled to their holdings if they result from just acquisition, voluntary transfer or the rectification of previous injustices. Inequalities arising from these processes are not inherently unjust, and government intervention to correct them may itself violate legitimate individual entitlements.</p>
+      <div class="ca-fw">
+        <article class="ca-card">
+          <p class="ca-tag"><span><i class="ca-g ca-g-blk"></i>Nozick</span><small><br></small></p>
+          <h4>Justice as legitimate entitlement</h4>
+          <p>Justice depends on the legitimacy of acquisition and transfer. Unequal outcomes do not necessarily warrant intervention.</p>
+          <dl><dt>Primary concern</dt><dd>Protection of individual rights and freedom of exchange.</dd><dt>Central question</dt><dd>Was the information justly acquired and transferred?</dd></dl>
+        </article>
+        <article class="ca-card ca-ours">
+          <p class="ca-tag"><span><i class="ca-g ca-g-dom"></i><i class="ca-g ca-g-sub"></i><i class="ca-g ca-g-arb"></i>Relational egalitarianism</span><small><br></small></p>
+          <h4>Justice as equal standing</h4>
+          <p>Justice depends on whether individuals relate to one another as equals, even when existing inequalities arise from legitimate transactions.</p>
+          <dl><dt>Primary concern</dt><dd>Prevention of domination, subordination and arbitrary barriers.</dd><dt>Central question</dt><dd>Does the resulting relationship preserve equal moral standing?</dd></dl>
+      <div class="rs-grid"></div>
+        </article>
+      </div>
+      <p class="ca-split"><b>Difference:</b> Entitlement theory evaluates justice primarily through the processes that produce inequalities, whereas relational egalitarianism also considers their consequences for social relationships.</p>
+
+      <h3 class="ca-h3">The response</h3>
+      <ol class="ca-resp">
+        <li><span class="ca-n">*</span><div><h4>Lawful is not the same as equal</h4><p>Even if inequality arises from just transactions, its consequences should not be disregarded. From a relational egalitarian perspective, inequalities are unjust under conditions of domination or subordination that undermine individuals’ equal moral standing. Although economic liberties deserve protection, their exercise should not come at the expense of individuals' meaningful participation in the data economy as equals. The proposed policy is therefore justified in addressing the unequal relationships that legitimate market transactions can produce.</p></div></li>
       </ol>
     </section>
-    <div class="h-foot">Opt-Out Tracker · A policy and self-help project. Not legal advice. · <a href="#privacy">Privacy Policy</a> · <a href="#terms">Terms of Use</a></div>
+
+    <section class="src" id="pv-sources" aria-labelledby="pvSrcTitle">
+      <h2 id="pvSrcTitle">Sources</h2>
+      <ol>
+        <li id="pvsrc-1">CalPrivacy, <a href="https://privacy.ca.gov/2026/08/half-a-million-californians-have-signed-up-for-drop-to-delete-their-personal-information-from-data-brokers/" target="_blank" rel="noopener">Half a Million Californians Have Signed up for DROP</a> (August 2026).</li>
+        <li id="pvsrc-2">Congressional Research Service, <a href="https://www.everycrsreport.com/reports/R48667.html" target="_blank" rel="noopener">Preemption and Privacy Law (R48667)</a> (August 2025).</li>
+        <li id="pvsrc-3"><a href="https://democrats-energycommerce.house.gov/sites/evo-subsites/democrats-energycommerce.house.gov/files/evo-media-document/h.r-8413-secure-data-act.pdf" target="_blank" rel="noopener">H.R. 8413, SECURE Data Act</a>, 119th Congress (introduced April 22, 2026); see also <a href="https://iapp.org/news/a/us-republicans-introduce-latest-comprehensive-privacy-legislation" target="_blank" rel="noopener">IAPP coverage</a>.</li>
+        <li id="pvsrc-4"><a href="https://www.congress.gov/119/bills/s1287/BILLS-119s1287is.htm" target="_blank" rel="noopener">S. 1287, DELETE Act</a>, 119th Congress (introduced April 3, 2025).</li>
+        <li id="pvsrc-5">Consumer Reports and Tall Poppy, <a href="https://innovation.consumerreports.org/new-report-data-defense-evaluating-people-search-site-removal-services/" target="_blank" rel="noopener">Data Defense: Evaluating People-Search Site Removal Services</a> (August 2024; 32 participants, not nationally representative).</li>
+        <li id="pvsrc-6">CalPrivacy, <a href="https://privacy.ca.gov/drop-for-data-brokers/process-drop-requests/" target="_blank" rel="noopener">Processing DROP requests</a>.</li>
+        <li id="pvsrc-7">Federal Trade Commission, <a href="https://www.ftc.gov/reports/bringing-dark-patterns-light" target="_blank" rel="noopener">Bringing Dark Patterns to Light</a> (September 2022).</li>
+        <li id="pvsrc-8">Congressional Research Service, <a href="https://www.everycrsreport.com/reports/LSB11161.html" target="_blank" rel="noopener">The American Privacy Rights Act (LSB11161)</a> (2024).</li>
+        <li id="pvsrc-9">Privacy Rights Clearinghouse, <a href="https://privacyrights.org/resources-tools/reports/why-are-hundreds-data-brokers-not-registering-states" target="_blank" rel="noopener">Why Are Hundreds of Data Brokers Not Registering in States?</a> (2025).</li>
+        <li id="pvsrc-10">CalPrivacy, <a href="https://www.cppa.ca.gov/announcements/2025/20250508.html" target="_blank" rel="noopener">order against National Public Data</a> (May 2025, $46,000); <a href="https://www.wilmerhale.com/en/insights/blogs/wilmerhale-privacy-and-cybersecurity-law/20260819-california-data-broker-updates" target="_blank" rel="noopener">WilmerHale summary of the LocateSmarter order</a> (August 2026, $116,490).</li>
+        <li id="pvsrc-11">CalPrivacy, <a href="https://www.cppa.ca.gov/regulations/drop_audits.html" target="_blank" rel="noopener">Data broker audit regulations</a>.</li>
+        <li id="pvsrc-12">Federal Trade Commission, <a href="https://ftc.gov/news-events/news/press-releases/2024/12/ftc-takes-action-against-mobilewalla-collecting-selling-sensitive-location-data" target="_blank" rel="noopener">FTC Takes Action Against Mobilewalla</a> (December 2024; Gravy Analytics and Mobilewalla orders finalized January 2025).</li>
+        <li id="pvsrc-13"><a href="https://california.public.law/codes/civil_code_section_1798.99.85" target="_blank" rel="noopener">California Civil Code § 1798.99.85</a> (Delete Act metrics requirement).</li>
+        <li id="pvsrc-14">Federal Trade Commission, <a href="https://www.ftc.gov/reports/data-brokers-call-transparency-accountability-report-federal-trade-commission-may-2014" target="_blank" rel="noopener">Data Brokers: A Call for Transparency and Accountability</a> (May 2014).</li>
+        <li id="pvsrc-15"><a href="https://supreme.justia.com/cases/federal/us/564/552" target="_blank" rel="noopener"><i>Sorrell v. IMS Health Inc.</i>, 564 U.S. 552</a> (2011).</li>
+      </ol>
+    </section>
+
+    <div class="h-foot">Opt-Out Tracker · <a href="#privacy">Privacy Policy</a> · <a href="#terms">Terms of Use</a></div>
   </div>
 </div>
 
 <div class="view" id="view-resources" hidden>
   <div class="h-wrap">
+
     <section class="h-hero">
       <div class="h-hero-text">
       <span class="eyebrow">Resources</span>
       <h1>More ways to <em>take back</em> your data.</h1>
-      <p>The tracker takes care of people-search sites. These tools cover the rest: your browser, search engines, AI chatbots, junk calls and mail, your credit, and what to do if your safety is at risk. Every one of them is free.</p>
-      <div class="h-ctas"><a class="pill primary" href="#rs-browser">Start with your browser</a><a class="pill" href="#rs-brokers">See the broker list</a></div>
+      <div class="h-ctas"></div>
       </div>
       <div class="vibe-col">
       <div class="vibe" aria-hidden="true">
@@ -1356,40 +1668,23 @@ html::-webkit-scrollbar { display: none; }
       <button class="pill vibe-btn" id="vibeBtn" type="button" aria-pressed="false"><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span><span>Hear what they’re vibing to</span></button>
       </div>
     </section>
-
     <section class="h-sec" id="rs-browser">
-      <span class="eyebrow"><span class="h-num">01</span> · Browsers and cookies</span>
-      <h2>Use a browser that blocks tracking</h2>
-      <p class="lede">Tracking cookies and scripts follow you from site to site and feed the same profiles that data brokers sell. A browser that blocks them by default does most of the work for you.</p>
-      <div class="rs-grid">
-        <article class="rs-card"><h3>Firefox</h3><p>Blocks known trackers and third-party cookies by default, and still runs the full uBlock Origin ad blocker.</p><div class="rs-links"><a href="https://www.mozilla.org/firefox/" target="_blank" rel="noopener">Get Firefox ↗</a></div></article>
-        <article class="rs-card"><h3>Brave</h3><p>Blocks ads and trackers without any setup, and sends the Global Privacy Control signal by default.</p><div class="rs-links"><a href="https://brave.com/" target="_blank" rel="noopener">Get Brave ↗</a></div></article>
-        <article class="rs-card"><h3>DuckDuckGo browser</h3><p>Blocks trackers, sends Global Privacy Control by default, and clears your tabs and data with one tap of its Fire button.</p><div class="rs-links"><a href="https://duckduckgo.com/app" target="_blank" rel="noopener">Get DuckDuckGo ↗</a></div></article>
-        <article class="rs-card"><h3>Tor Browser</h3><p>The strongest protection: it hides your location and makes you look like every other Tor user. Pages load more slowly, and some sites block it.</p><div class="rs-links"><a href="https://www.torproject.org/" target="_blank" rel="noopener">Get Tor Browser ↗</a></div></article>
-      </div>
-      <div class="rs-grid">
-        <article class="rs-card"><span class="rs-tag">Keep your browser</span><h3>Block third-party cookies</h3><p>Most browsers let you block cookies set by sites other than the one you're on. In Chrome:</p><p class="rs-path">Settings › Privacy and security › Third-party cookies › Block third-party cookies</p></article>
-        <article class="rs-card"><span class="rs-tag">Keep your browser</span><h3>Add a tracker blocker</h3><p>uBlock Origin blocks ads and trackers. Chrome only allows its lighter version, uBlock Origin Lite. Privacy Badger, from the Electronic Frontier Foundation, also sends Global Privacy Control.</p><div class="rs-links"><a href="https://ublockorigin.com/" target="_blank" rel="noopener">uBlock Origin ↗</a><a href="https://privacybadger.org/" target="_blank" rel="noopener">Privacy Badger ↗</a></div></article>
-        <article class="rs-card"><span class="rs-tag">Check</span><h3>Test your browser</h3><p>Cover Your Tracks, also from the EFF, shows how well your browser blocks trackers and how unique it looks to them.</p><div class="rs-links"><a href="https://coveryourtracks.eff.org/" target="_blank" rel="noopener">Cover Your Tracks ↗</a></div></article>
-        <article class="rs-card"><span class="rs-tag">Phones and ads</span><h3>Turn off ad tracking</h3><p>On an iPhone, stop apps from asking to track you:</p><p class="rs-path">Settings › Privacy &amp; Security › Tracking › Allow Apps to Request to Track: off</p><p>On Android, delete your advertising ID under Settings › Privacy › Ads (the exact path varies by phone). For Google's own ads, turn off personalized ads in My Ad Center.</p><div class="rs-links"><a href="https://myadcenter.google.com/" target="_blank" rel="noopener">Google My Ad Center ↗</a></div></article>
-      </div>
-    </section>
-
-    <section class="h-sec" id="rs-gpc">
-      <span class="eyebrow"><span class="h-num">02</span> · Global Privacy Control</span>
-      <h2>Tell every site not to sell your data</h2>
-      <p class="lede">Global Privacy Control (GPC) is a browser setting that sends a do-not-sell-or-share signal to every site you visit. In about a dozen states, including California, Colorado, Connecticut, New Jersey, Oregon and Texas, companies covered by the state’s privacy law must treat it as an opt-out. Elsewhere, some sites honor it anyway.</p>
+      <span class="eyebrow"><span class="h-num">01</span></span>
+      <h2>Use a browser that says no for you</h2>
+      <p class="lede">Trackers follow you from site to site and feed the profiles that data brokers sell. A good browser blocks them and can also send Global Privacy Control (GPC), a signal that tells every site you visit not to sell or share your data. In about a dozen states with privacy laws, companies covered by those laws must treat it as an opt-out. </p>
       <p class="rs-gpc" id="rsGpc" role="status"><i></i><span>Checking whether your browser sends it…</span></p>
       <div class="rs-grid">
-        <article class="rs-card"><h3>Already on</h3><p>Brave and the DuckDuckGo browser send GPC by default. Firefox sends it in private windows.</p></article>
-        <article class="rs-card"><h3>Firefox</h3><p>Turn it on for every window:</p><p class="rs-path">Settings › Privacy &amp; Security › Website Privacy Preferences › Tell websites not to sell or share my data</p></article>
-        <article class="rs-card"><h3>Chrome, Edge and Safari</h3><p>None of them has a built-in setting yet, so add an extension that sends it, like Privacy Badger. A California law requires browsers to offer a built-in opt-out signal starting January 1, 2027.</p><div class="rs-links"><a href="https://privacybadger.org/" target="_blank" rel="noopener">Privacy Badger ↗</a></div></article>
-        <article class="rs-card"><h3>Check it works</h3><p>The GPC project’s site tells you whether it detects the signal from your browser. So does the line above.</p><div class="rs-links"><a href="https://globalprivacycontrol.org/" target="_blank" rel="noopener">globalprivacycontrol.org ↗</a></div></article>
+        <article class="rs-card"><h3>Firefox</h3><p>Blocks known trackers and third-party cookies by default, and runs the full uBlock Origin ad blocker. It sends GPC only in private windows, so turn it on for every window:</p><p class="rs-path">Settings › Privacy &amp; Security › Website Privacy Preferences › Tell websites not to sell or share my data</p><div class="rs-links"><a href="https://www.mozilla.org/firefox/" target="_blank" rel="noopener">Get Firefox ↗</a></div></article>
+        <article class="rs-card"><h3>Brave</h3><p>Blocks ads and trackers and sends GPC, with no setup.</p><div class="rs-links"><a href="https://brave.com/" target="_blank" rel="noopener">Get Brave ↗</a></div></article>
+        <article class="rs-card"><h3>DuckDuckGo</h3><p>Blocks trackers and sends GPC by default, and clears your tabs and data with one tap of its Fire button.</p><div class="rs-links"><a href="https://duckduckgo.com/app" target="_blank" rel="noopener">Get DuckDuckGo ↗</a></div></article>
+        <article class="rs-card"><h3>Tor</h3><p>The strongest protection: it hides your location and makes you look like every other Tor user. Pages load more slowly, and some sites block it.</p><div class="rs-links"><a href="https://www.torproject.org/" target="_blank" rel="noopener">Get Tor Browser ↗</a></div></article>
+        <article class="rs-card"><h3>Staying on Chrome, Edge or Safari?</h3><p>None of them has a built-in GPC setting yet. Add Privacy Badger, a free extension from the Electronic Frontier Foundation that blocks trackers and sends GPC.</p><div class="rs-links"><a href="https://privacybadger.org/" target="_blank" rel="noopener">Privacy Badger ↗</a></div></article>
       </div>
     </section>
 
+
     <section class="h-sec" id="rs-search">
-      <span class="eyebrow"><span class="h-num">03</span> · Search engines</span>
+      <span class="eyebrow"><span class="h-num">02</span></span>
       <h2>Take your details out of search results</h2>
       <p class="lede">Search engines can stop showing results that reveal your phone number, email or home address. That hides the page from searches but doesn’t delete it, so opt out of the site itself in the tracker too.</p>
       <div class="rs-grid">
@@ -1401,7 +1696,7 @@ html::-webkit-scrollbar { display: none; }
     </section>
 
     <section class="h-sec" id="rs-registries">
-      <span class="eyebrow"><span class="h-num">04</span> · Data broker registries</span>
+      <span class="eyebrow"><span class="h-num">03</span></span>
       <h2>See who’s registered as a data broker</h2>
       <p class="lede">A few states make data brokers register, and their registries list each broker’s contact details and often how to opt out. Registration doesn’t mean a broker follows the law, and many brokers never register at all.</p>
       <div class="rs-grid">
@@ -1413,21 +1708,9 @@ html::-webkit-scrollbar { display: none; }
       </div>
     </section>
 
-    <section class="h-sec" id="rs-brokers">
-      <span class="eyebrow"><span class="h-num">05</span> · The broker list</span>
-      <h2>Every site in the tracker, in one table</h2>
-      <p class="lede">The tracker’s sites come from BADBOOL, a list of people-search sites and how to leave them. Here they are in one place, with the search page and what it asks for, the opt-out page and what it asks for, the privacy email and the time each one promises.</p>
-      <div class="rs-tools">
-        <input type="search" id="rsQ" placeholder="Filter sites" aria-label="Filter sites">
-        <button class="pill" type="button" id="rsCsv">Download as CSV</button>
-      </div>
-      <div class="rs-tablewrap"><table class="rs-table"><thead><tr><th scope="col">Site</th><th scope="col">Priority</th><th scope="col">Find your listing</th><th scope="col">To search</th><th scope="col">Opt out</th><th scope="col">To opt out</th><th scope="col">Privacy email</th><th scope="col">Promised time</th></tr></thead><tbody id="rsRows"></tbody></table></div>
-      <p class="rs-left" id="rsLeft"></p>
-      <p class="rs-note">Adapted from <a href="https://github.com/yaelwrites/Big-Ass-Data-Broker-Opt-Out-List" target="_blank" rel="noopener">BADBOOL</a> (the Big-Ass Data Broker Opt-Out List) by Yael Grauer and contributors, under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a>. Contacts and response times were checked against each broker’s privacy policy or California’s registry in October 2026. A promised time is what the broker says, not a legal deadline. BADBOOL itself also covers more kinds of brokers than people-search sites.</p>
-    </section>
 
     <section class="h-sec" id="rs-ai">
-      <span class="eyebrow"><span class="h-num">06</span> · AI chatbots</span>
+      <span class="eyebrow"><span class="h-num">04</span> </span>
       <h2>Keep your chats out of AI training</h2>
       <p class="lede">Most AI chatbots can use your conversations to train future models unless you turn that off. Opting out only covers what you do from now on, and these settings move often, so look for similar wording if a path has changed.</p>
       <div class="rs-grid">
@@ -1441,7 +1724,7 @@ html::-webkit-scrollbar { display: none; }
     </section>
 
     <section class="h-sec" id="rs-mail">
-      <span class="eyebrow"><span class="h-num">07</span> · Calls, mail and credit</span>
+      <span class="eyebrow"><span class="h-num">05</span></span>
       <h2>Cut down junk calls, mail and credit offers</h2>
       <p class="lede">Telemarketers, mailing lists and credit offers draw on the same data. These official services shut off a lot of it.</p>
       <div class="rs-grid">
@@ -1454,7 +1737,7 @@ html::-webkit-scrollbar { display: none; }
     </section>
 
     <section class="h-sec" id="rs-accounts">
-      <span class="eyebrow"><span class="h-num">08</span> · Accounts and breaches</span>
+      <span class="eyebrow"><span class="h-num">06</span></span>
       <h2>Give out less in the first place</h2>
       <p class="lede">Every sign-up form is a new copy of your details. Share less of them, and find out when they leak.</p>
       <div class="rs-grid">
@@ -1464,21 +1747,22 @@ html::-webkit-scrollbar { display: none; }
         <article class="rs-card"><h3>App permissions</h3><p>Apps that know your precise location can sell where you live and work. Set location to “While using” or off, and review which apps have contacts and photos.</p></article>
       </div>
     </section>
-
-    <section class="h-sec" id="rs-safety">
-      <span class="eyebrow"><span class="h-num">09</span> · If your safety is at risk</span>
-      <h2>If someone is trying to find you</h2>
-      <p class="lede">Opting out helps, but brokers can relist you from public records. If you’re escaping abuse or being stalked, these programs protect your address at the source.</p>
-      <div class="rs-grid">
-        <article class="rs-card"><h3>Address confidentiality programs</h3><p>Most states give survivors of domestic violence, stalking and sexual assault a substitute address to use on public records, mail and voter rolls, so your home address never reaches them. A few states have no program.</p><div class="rs-links"><a href="https://www.sos.mo.gov/business/SafeAtHome/AddressConfidentialityProgramsByState" target="_blank" rel="noopener">Programs by state ↗</a></div></article>
-        <article class="rs-card"><h3>National Domestic Violence Hotline</h3><p>Free, confidential help around the clock: call 800-799-7233 or text START to 88788.</p><div class="rs-links"><a href="https://www.thehotline.org/" target="_blank" rel="noopener">thehotline.org ↗</a></div></article>
-        <article class="rs-card"><h3>Technology safety</h3><p>If someone may be monitoring your phone or computer, use a device they can’t reach. The Safety Net project explains how to check and what to do.</p><div class="rs-links"><a href="https://www.techsafety.org/" target="_blank" rel="noopener">techsafety.org ↗</a></div></article>
+    <section class="h-sec" id="rs-brokers">
+      <span class="eyebrow"><span class="h-num">07</span></span>
+      <h2>The Broker List in the Tracker</h2>
+      <p class="lede">The tracker’s sites come from BADBOOL, a list of people-search sites and how to leave them. Here they are in one place, with the search page and what it asks for, the opt-out page and what it asks for, the privacy email and the time each one promises.</p>
+      <div class="rs-tools">
+        <input type="search" id="rsQ" placeholder="Filter sites" aria-label="Filter sites">
+        <button class="pill" type="button" id="rsCsv">Download as CSV</button>
       </div>
-      <p class="rs-note">Links and settings were checked in October 2026. These are independent services; the tracker isn’t affiliated with any of them.</p>
+      <div class="rs-tablewrap"><table class="rs-table"><thead><tr><th scope="col">Site</th><th scope="col">Priority</th><th scope="col">Find your listing</th><th scope="col">To search</th><th scope="col">Opt out</th><th scope="col">To opt out</th><th scope="col">Privacy email</th><th scope="col">Promised time</th></tr></thead><tbody id="rsRows"></tbody></table></div>
+      <p class="rs-left" id="rsLeft"></p>
+      <p class="rs-note">Adapted from <a href="https://github.com/yaelwrites/Big-Ass-Data-Broker-Opt-Out-List" target="_blank" rel="noopener">BADBOOL</a> (the Big-Ass Data Broker Opt-Out List) by Yael Grauer and contributors, under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a>. Contacts and response times were checked against each broker’s privacy policy or California’s registry in October 2026. A promised time is what the broker says, not a legal deadline. BADBOOL itself also covers more kinds of brokers than people-search sites.</p>
     </section>
 
+
     <section class="h-cta" id="rs-act">
-      <div><span class="eyebrow" style="color:var(--accent-2)">Next step</span><h2>Then clear the people-search sites.</h2><p>Those listings are the easiest way for a stranger to find your address, and the tracker walks you through each one.</p></div>
+      <div><span class="eyebrow" style="color:var(--accent-2)">Next step</span><h2>Then clear the people-search sites.</h2><p>Those listings are the easiest way for a stranger to find your address.</p></div>
       <ol>
         <li><a href="#tracker"><span><span>01</span>Open the tracker</span>→</a></li>
         <li><a href="#contact"><span><span>02</span>Suggest a resource</span>→</a></li>
@@ -1491,7 +1775,7 @@ html::-webkit-scrollbar { display: none; }
 <div class="view" id="view-contact" hidden>
   <div class="h-wrap">
     <section class="ct">
-      <div><span class="eyebrow">Contact</span><h2 style="font-family:var(--display);font-size:clamp(36px,5vw,64px);font-weight:600;letter-spacing:-.02em;line-height:1;margin:14px 0 0">Get in touch</h2>
+      <div><span class="eyebrow">Contact</span><h1 class="pg-title">Get in touch</h1>
       <p class="lede" style="color:var(--ink-2);line-height:1.6;margin-top:16px">Have a question about the tracker or about opting out? Use this form to ask a general question, share a broker I've missed, or report a broken opt-out link. Sending it opens a draft in your email app, addressed to me, and nothing is stored here.</p>
       <aside class="about" aria-label="About me"><span class="about-mark" aria-hidden="true">T</span><div><span class="eyebrow">Who you’re writing to</span><p>I’m Tom, a sophomore at Duke University studying Public Policy and Computer Science. I care most about consumer protection, AI regulation and liability laws.</p><a href="https://www.linkedin.com/in/tom-sun-437b9b268/" target="_blank" rel="noopener">More about me on LinkedIn ↗</a></div></aside></div>
       <form id="ctForm">
@@ -1511,11 +1795,11 @@ html::-webkit-scrollbar { display: none; }
     <article class="legal" aria-labelledby="privacyTitle">
       <span class="eyebrow">Privacy Policy</span>
       <h1 id="privacyTitle">Your information and your choices</h1>
-      <p class="updated">Effective October 22, 2026</p>
+      <p class="updated">Effective December 2, 2026</p>
       <h2>In short</h2>
       <ul>
         <li>The tracker runs in your browser. There’s no account, and what you type into it isn’t sent to me.</li>
-        <li>Your name, contact details, listing links and notes are saved only on your device, and only encrypted with a passphrase you choose.</li>
+        <li>Your name, contact details, listing links and notes stay on your device. They’re saved only if you choose to, and then only encrypted with a passphrase you choose.</li>
         <li>There are no cookies, analytics or ads, and the site loads nothing from other companies.</li>
         <li>Information leaves your device only when you choose: for example, when you open an email draft in Gmail or Outlook, or follow a link to another site.</li>
         <li>GitHub, which hosts the site, receives your IP address when you visit.</li>
@@ -1526,12 +1810,12 @@ html::-webkit-scrollbar { display: none; }
       <p>This policy covers the entire Opt-Out Tracker website, including the checklist, Resources page, interactive features and downloads. The tracker runs in your browser without an account. It does not send the personal details, notes or progress you enter to me. Information you choose to email me, requests handled by the website’s host, and information you send to other services are separate and are explained below.</p>
       <h2>Information stored in your browser</h2>
       <p>The tracker uses your browser’s local storage to remember information on the device and browser you are using.</p>
-      <p><b>Personal details and drafts.</b> These include your name, other names, email address, phone number, street address, city and ZIP code, along with listing links, notes and changes you make to request emails. The tracker uses this information to help you prepare requests and organize your records. Every field is optional. Each request draft lists the details that broker’s opt-out asks for, using what you’ve saved and leaving a bracketed placeholder for anything you haven’t, so you can fill it in before sending. Please don’t save your date of birth or government ID numbers in the tracker; if a broker asks for one, type it into that email yourself. If you add a phone number, it appears in the signature of each draft. New personal details are saved to local storage only after you set a passphrase and only in encrypted form.</p>
+      <p><b>Personal details and drafts.</b> These include your name, other names, email address, phone number, street address, city and ZIP code, along with listing links, notes and changes you make to request emails. The tracker uses this information to help you prepare requests and organize your records. Your name and email are marked as required because every request draft uses them; the other fields are optional. Each request draft lists the details that broker’s opt-out asks for, using what you’ve saved and leaving a bracketed placeholder for anything you haven’t, so you can fill it in before sending. Please don’t save your date of birth or government ID numbers in the tracker; if a broker asks for one, type it into that email yourself. If you add a phone number, it appears in the signature of each draft. Personal details are kept only until you close or reload the page, unless you choose to save them for next time. If you start to leave the page with details you haven’t saved, the tracker may ask once whether you want to save them; nothing is saved unless you agree. Saved details are stored in local storage only in encrypted form, protected by a passphrase you choose.</p>
       <p><b>Progress and settings.</b> These include each site’s status and dates, your selected state, timing and reminder preferences, and your preferred mail service. The tracker stores these without encryption so it can display your checklist while your personal details are locked. These records do not include the name or contact details you enter in the personal-details fields, but they can reveal which sites you have checked and the progress of your requests.</p>
       <p><b>Display preferences.</b> The tracker also stores your theme and sound preferences without encryption.</p>
       <p>The tracker does not automatically synchronize these records between devices or send them to a database I operate. Local storage is used when you use the corresponding features or save preferences.</p>
       <h2>Encryption and its limits</h2>
-      <p>Saved personal details are encrypted using AES-256-GCM. The encryption key is derived from your passphrase using PBKDF2-SHA-256 with 600,000 iterations. Your passphrase is not saved by the tracker or sent to me.</p>
+      <p>If you save personal details, they are encrypted using AES-256-GCM. The encryption key is derived from your passphrase using PBKDF2-SHA-256 with 600,000 iterations. Your passphrase is not saved by the tracker or sent to me.</p>
       <p>While your details are unlocked, the tracker keeps the key in memory so it can display and use those details. It releases its reference to the key when you press Lock, reload the page or reach your chosen idle-lock time. This does not erase copies you have already placed in your clipboard, an email draft or another application.</p>
       <p>If your browser cannot perform the required encryption, the tracker keeps newly entered personal details in memory for the current page session instead of saving them to local storage. Closing or reloading the page discards those unsaved details.</p>
       <p>An earlier version may have saved personal details without encryption. Those existing records remain unencrypted until you choose to encrypt or delete them. The tracker prompts you to make that choice.</p>
@@ -1579,7 +1863,7 @@ html::-webkit-scrollbar { display: none; }
     <article class="legal" aria-labelledby="termsTitle">
       <span class="eyebrow">Terms of Use</span>
       <h1 id="termsTitle">Using the Opt-Out Tracker</h1>
-      <p class="updated">Effective October 22, 2026</p>
+      <p class="updated">Effective December 2, 2026</p>
       <h2>About these terms</h2>
       <p>The Opt-Out Tracker is a free, noncommercial self-help tool created and operated by Tom Sun as an independent public policy and computer science project. In these terms, “I” and “me” mean Tom Sun, and “the tracker” means this website and its features.</p>
       <p>These terms govern your use of the tracker. By using it, you agree to these terms. If you do not agree, please stop using it. The Privacy Policy explains how the tracker handles information, including local storage, encryption, hosting and communications.</p>
@@ -1602,7 +1886,7 @@ html::-webkit-scrollbar { display: none; }
       <p>These restrictions do not prohibit lawful inspection, modification or reuse of code and materials under their applicable licenses.</p>
       <h2>Your information, passphrase and backups</h2>
       <p>The tracker does not require an account. Its storage and encryption practices are described in the Privacy Policy. Information you enter into the tracker is not submitted to me for publication, and these terms give me no ownership of your notes, personal details or request drafts.</p>
-      <p>Keep your passphrase secure. I cannot recover it or decrypt your saved details for you. If you lose it, you may need to delete the encrypted details and enter them again.</p>
+      <p>Saving your details is optional. If you do save them, keep your passphrase secure. I cannot recover it or decrypt your saved details for you. If you lose it, you may need to delete the encrypted details and enter them again.</p>
       <p>Browser settings, clearing site data, device failure or changes to the website’s address can make saved information unavailable. Keep a backup if you need to preserve your progress, and protect any copies you create. A backup containing encrypted details still requires the corresponding passphrase. I do not maintain a recoverable copy of your locally stored tracker data.</p>
       <h2>Third-party websites and services</h2>
       <p>Links to brokers, California’s DROP, browser providers, search engines, AI services, official registries, community resources, email providers and calendar services lead to services operated by others. Their own terms and privacy policies govern your use of them. Review those policies before providing information.</p>
@@ -1729,7 +2013,7 @@ function lawLine(k) {
 <script>
 (() => {
   // Router: hash links switch views in place, so it also works inside an embedded preview.
-  const views = { tracker: 'view-tracker', motivation: 'view-motivation', resources: 'view-resources', contact: 'view-contact', privacy: 'view-privacy', terms: 'view-terms' };
+  const views = { tracker: 'view-tracker', motivation: 'view-motivation', 'policy': 'view-policy', resources: 'view-resources', contact: 'view-contact', privacy: 'view-privacy', terms: 'view-terms' };
   // A section link (#dashboard, #rs-gpc) opens whichever page holds that section, then scrolls to it.
   const pageOf = h => { const s = h && !views[h] && document.getElementById(h), v = s && s.closest('.view'); return v ? v.id.slice(5) : null; };
   const parse = h => views[h] ? [h, null] : pageOf(h) ? [pageOf(h), h] : ['tracker', null];
@@ -1778,12 +2062,12 @@ function lawLine(k) {
 
   // Lifecycle
   const steps = [
-    ['Record', 'You leave a trail', 'Buying a home, registering to vote, signing up for a store card, filing a court case or installing an app all create a record with your name, address, phone number or email.', [['Sources', 'Public records, apps, purchases'], ['Consent', 'Rarely asked'], ['Records', 'A few']], 3],
-    ['Collect', 'Brokers gather it', 'Data brokers buy property and voter files, marketing lists, app data and social profiles in bulk, and trade them with other brokers.', [['Who holds it', 'Data brokers'], ['Consent', 'Varies; usually not asked'], ['Records', 'Dozens']], 15],
-    ['Link', 'It becomes a profile', 'Records are matched on your name, birth date and address history, then joined with your phone numbers, emails, relatives and neighbors into one file.', [['Includes', 'Addresses, phones, age, relatives'], ['Accuracy', 'Often out of date'], ['Copies', 'One per broker']], 36],
-    ['Publish', 'Anyone can look you up', 'People-search sites post that profile online. Anyone with your name, number or address can find where you live, often for free and with no reason given.', [['Who can see it', 'Anyone'], ['Cost', 'Free to a few dollars'], ['Copies', 'Dozens of sites']], 54],
-    ['Sell', 'It is resold', 'Full reports and the data behind them are sold to marketers, other brokers and individuals. Each sale makes more copies you can’t trace.', [['Buyers', 'Marketers, brokers, individuals'], ['Your recourse', 'Depends on your state'], ['Copies', 'Untraceable']], 75],
-    ['Return', 'It comes back', 'After you opt out, a broker’s next data refresh can list you again from a new source. That’s why removal is a routine, not a one-time task.', [['Removal', 'Often temporary'], ['Relisting', 'Can happen after a refresh'], ['What helps', 'Searching again on a schedule']], 90],
+    ['Record', 'You leave a footprint', 'Buying a home, registering to vote, signing up for a store card, filing a court case or installing an app all create a record of you.', [['Consent', 'Rarely asked']], 3],
+    ['Collect', 'Brokers gather it', 'Data brokers buy property and voter files, marketing lists, app data and social profiles in bulk, and trade them with other brokers.', [['Consent', 'Varies; usually not asked']], 15],
+    ['Link', 'It becomes a profile', 'Records are matched on your name, birth date and address history, then joined with your other information into one file.', [['Includes', 'Addresses, phones, age, relatives'], ['Accuracy', 'Often out of date']], 36],
+    ['Publish', 'Anyone can look you up', 'People-search sites post that profile online. Anyone with your name, number or address can find your information.', [['Cost to look you up', 'Free to a few dollars']], 54],
+    ['Sell', 'It is resold', 'Full reports are sold to marketers, who can combine multiple reports to build a more complete profile of you', [['Your recourse', 'Depends on your state']], 75],
+    ['Return', 'It comes back', 'Even after you opt out, a broker’s next data refresh can list you again from a new source. That’s why removal is a routine task.', [['What helps', 'Searching again on a schedule']], 90],
   ];
   const lcS = document.getElementById('lcSteps'), lcP = document.getElementById('lcPanel');
   lcS.innerHTML = steps.map((s, i) => `<button role="tab" type="button" aria-selected="${!i}">${String(i + 1).padStart(2, '0')}<b>${s[0]}</b></button>`).join('');
@@ -1819,6 +2103,22 @@ function lawLine(k) {
   const pick = k => { const t = lawStatus(k), i = info[t]; document.querySelectorAll('#tilemap .tile, #usmap .st').forEach(b => b.setAttribute('aria-pressed', b.dataset.s === k)); const sel = document.querySelector(`#usmap path.st[data-s="${k}"]`); if (sel) sel.parentNode.append(sel); card.innerHTML = `<span class="eyebrow">State</span><h3>${STATE_DATA[k].name}</h3><span class="tag">${i[0]}</span><p>${i[1]}</p>${facts(k, t)}${t === 'none' || t === 'pending' ? '<p><a href="https://www.congress.gov/members/find-your-member" target="_blank" rel="noopener">Contact your lawmakers ↗</a></p>' : '<p><a href="#tracker">Use your rights in the tracker →</a></p>'}`; showBills(k); };
   tm.addEventListener('click', e => { const b = e.target.closest('.tile'); if (b) pick(b.dataset.s); });
   pick('CA');
+  // Policy page: preview the map as it would look under one federal opt-out law (recommendation 1).
+  const dbMode = document.getElementById('dbMode'), dash = document.getElementById('dashboard'), dbStats = document.getElementById('dbStats');
+  if (dbMode) dbMode.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b || b.getAttribute('aria-pressed') === 'true') return;
+    const fut = b.dataset.mode === 'future';
+    dbMode.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
+    dash.classList.toggle('db-future', fut);
+    if (fut) {
+      dbStats.dataset.today = dbStats.innerHTML;
+      dbStats.innerHTML = '<div>51<small>Opt-out rights</small></div><div style="color:var(--ink-3)">0<small>Without</small></div>';
+      card.innerHTML = '<span class="eyebrow">With a federal registry</span><h3>All 50 states and DC</h3><span class="tag">Opt-out rights</span><p>One federal law would give every resident the same right to opt out, and a single request to the registry would reach every registered broker.</p><p><a href="#rec-1">Read recommendation 1 →</a></p>';
+    } else {
+      if (dbStats.dataset.today) dbStats.innerHTML = dbStats.dataset.today;
+      const sel = document.querySelector('#tilemap .tile[aria-pressed=true]'); pick(sel ? sel.dataset.s : 'CA');
+    }
+  });
   // Real map: US states (Albers, Alaska and Hawaii inset) from us-atlas. Shapes are pre-projected to a
   // 975x610 frame, so arcs only need un-delta-ing. The tile grid above stays as the fallback if this fails.
   const FIPS = { '01':'AL','02':'AK','04':'AZ','05':'AR','06':'CA','08':'CO','09':'CT','10':'DE','11':'DC','12':'FL','13':'GA','15':'HI','16':'ID','17':'IL','18':'IN','19':'IA','20':'KS','21':'KY','22':'LA','23':'ME','24':'MD','25':'MA','26':'MI','27':'MN','28':'MS','29':'MO','30':'MT','31':'NE','32':'NV','33':'NH','34':'NJ','35':'NM','36':'NY','37':'NC','38':'ND','39':'OH','40':'OK','41':'OR','42':'PA','44':'RI','45':'SC','46':'SD','47':'TN','48':'TX','49':'UT','50':'VT','51':'VA','53':'WA','54':'WV','55':'WI','56':'WY' };
@@ -1907,10 +2207,10 @@ const PROFILE_FIELDS = [
   ['name', 'Full name', 'As it appears on the listings'],
   ['aka', 'Other names', 'Maiden name, nickname, initials'],
   ['email', 'Your email', 'The address you’ll send from'],
-  ['phone', 'Phone', 'Optional'],
-  ['street', 'Street address', 'Optional'],
+  ['phone', 'Phone', ''],
+  ['street', 'Street address', ''],
   ['city', 'City', ''],
-  ['zip', 'ZIP code', 'Optional'],
+  ['zip', 'ZIP code', ''],
 ];
 const DROP_URL = 'https://privacy.ca.gov/drop';
 const DROP_START = '2026-08-01'; // brokers had to start processing DROP requests on this date
@@ -2023,12 +2323,12 @@ const unb64 = t => Uint8Array.from(atob(t), c => c.charCodeAt(0));
 const vaultOn = () => !!state.vault;
 const isLocked = () => vaultOn() && !vaultKey;
 const cryptoOk = () => !!(window.crypto && crypto.subtle && crypto.getRandomValues);
-// Personal details are only ever saved inside the encrypted box, so they can't be typed in until a
-// passphrase is set. Where this browser can't encrypt, they're kept in memory for this visit only.
+// Personal details are only ever saved inside the encrypted box. Until the person chooses to save
+// them for next time (which sets a passphrase), they're kept in memory for this visit only.
 // heldPlain marks details an older version saved without encryption: they're kept exactly as they
 // are, never added to, until the person encrypts or deletes them, so nothing is lost on upgrade.
 let heldPlain = false;
-const needsPass = () => cryptoOk() && !vaultOn();
+const needsPass = () => false; // a passphrase is only needed to save details for next time
 const detailsOff = () => isLocked() || needsPass();
 const hasSecrets = s => Object.values(s.profile || {}).some(Boolean) || Object.values(s.sites || {}).some(r => r.url || r.notes || r.edits);
 async function deriveKey(pass, salt, iter) {
@@ -2264,7 +2564,7 @@ function methodFor(site, r) {
   if (!canEmail(site)) return 'diy';
   if (r.method) return r.method;
   if (site.ev === 'unverified') return 'diy';
-  return state.settings.method === 'diy' ? 'diy' : 'email';
+  return 'email';
 }
 // The sentence that tells the broker why this address and what its own policy says.
 function sourceLine(site) {
@@ -2542,10 +2842,9 @@ function buildComposer(site, r, getStatus) {
       return node.replaceChildren(...kids);
     }
     if (detailsOff()) {
-      const u = el('button', { class: 'linkish', type: 'button', text: vaultOn() ? 'Unlock your details' : 'Set a passphrase' });
+      const u = el('button', { class: 'linkish', type: 'button', text: 'Unlock your info' });
       u.addEventListener('click', openVault);
-      kids.push(el('p', { class: 'warn' }, vaultOn() ? 'Your details are encrypted and locked, so this draft can’t be filled in yet. '
-        : 'Your details are saved only in encrypted form, so set a passphrase first. Then this draft fills in with them. ', u));
+      kids.push(el('p', { class: 'warn' }, 'Your saved info is locked, so this draft can’t be filled in yet. ', u));
       return node.replaceChildren(...kids);
     }
     // The draft is editable. Your changes are kept for this site (encrypted with your details when
@@ -2947,18 +3246,6 @@ function renderList() {
   }));
 }
 
-// One line of encouragement under the meter, matched to where the person is.
-function cheerText(req) {
-  const N = REQUIRED.length, left = N - req.done;
-  if (!left) return 'Every site cleared. Come back when a recheck comes due, since brokers re-add people.';
-  if (req.todo === N) return 'Start with the Crucial sites below. Search each one first, and opt out only where you find yourself.';
-  const parts = [];
-  if (req.attn) parts.push(`${plural(req.attn, 'site')} need${req.attn === 1 ? 's' : ''} you`);
-  if (req.waiting) parts.push(`${req.waiting} in motion`);
-  const lead = req.done ? `${req.done} cleared, ${left} to go.` : `${left} to go.`;
-  const tail = parts.length ? parts.join(', ') + '.' : 'Keep the momentum going.';
-  return `${lead} ${tail.charAt(0).toUpperCase()}${tail.slice(1)}`;
-}
 let lastDone = null;
 function renderChrome() {
   // The filter buttons count every tracked site; the meter counts required ones only.
@@ -2977,7 +3264,6 @@ function renderChrome() {
   const pct = v => `${(v / REQUIRED.length) * 100}%`;
   document.getElementById('reqCount').textContent = REQUIRED.length;
   document.getElementById('doneCount').textContent = req.done;
-  document.getElementById('pct').textContent = `${Math.round((req.done / REQUIRED.length) * 100)}%`;
   document.getElementById('barDone').style.width = pct(req.done);
   document.getElementById('barWait').style.width = pct(req.waiting);
   document.getElementById('barAttn').style.width = pct(req.attn);
@@ -2985,7 +3271,6 @@ function renderChrome() {
   document.getElementById('lgWait').textContent = req.waiting;
   document.getElementById('lgAttn').textContent = req.attn;
   document.getElementById('lgTodo').textContent = req.todo;
-  document.getElementById('cheerLine').textContent = cheerText(req);
   // The count pops whenever a site clears.
   if (lastDone !== null && req.done > lastDone) {
     const card = document.querySelector('.progress');
@@ -3039,31 +3324,27 @@ function renderProfile() {
         profile()[k] = input.value.trim(); save();
         clearTimeout(timer); timer = setTimeout(() => { painters.forEach(f => f()); paintProfileHint(); }, 250);
       });
-      return el('div', { class: 'field' + (k === 'street' ? ' span2' : ''), style: `--n: ${n}` }, el('label', { class: 'eyebrow', for: `pf-${k}`, text: label }), input);
+      const req = k === 'name' || k === 'email';
+      if (req) input.setAttribute('aria-required', 'true');
+      return el('div', { class: 'field' + (k === 'street' ? ' span2' : ''), style: `--n: ${n}` }, el('label', { class: 'eyebrow', for: `pf-${k}` }, label, req && el('span', { class: 'req', 'aria-hidden': 'true', text: '*' })), input);
     }));
     const m = document.getElementById('pf-mailer');
     m.replaceChildren(...Object.entries(MAILERS).map(([v, [l]]) => el('option', { value: v, text: l })));
     m.addEventListener('change', () => { state.settings.mailer = m.value; save(); painters.forEach(f => f()); paintAccountHint(); });
-    const md = document.getElementById('pf-method');
-    md.addEventListener('change', () => { state.settings.method = md.value; save(); painters.forEach(f => f()); });
   }
-  // Step 3 waits for Step 2: a short note until your details can be saved and seen, then the fields.
+  // Saved details stay hidden until they're unlocked; otherwise the fields are ready to type in.
   const locked = detailsOff(), form = document.getElementById('profileForm'), gate = document.getElementById('profileGate');
   const appearing = form.hidden && !locked && profileShown !== null;
-  form.hidden = locked; gate.hidden = !locked;
-  const toStep2 = text => { const b = el('button', { class: 'linkish', type: 'button', text }); b.addEventListener('click', openVault); return b; };
-  gate.replaceChildren(...(needsPass() ? ['Finish Step 2 first: your details are saved only after you set a passphrase. ', toStep2('Go to Step 2')]
-    : isLocked() ? ['Your details are locked. ', toStep2('Unlock them in Step 2')] : []));
+  form.hidden = locked; gate.hidden = true; // while locked, the unlock box above the form says why
   // The moment they become available, the fields rise in one after another.
   if (appearing) { form.classList.remove('rise'); void form.offsetWidth; form.classList.add('rise'); }
   profileShown = !locked;
   for (const [k] of PROFILE_FIELDS) { const i = document.getElementById(`pf-${k}`); i.disabled = locked; if (document.activeElement !== i) i.value = p[k] || ''; }
   renderVault();
   document.getElementById('pf-mailer').value = state.settings.mailer in MAILERS ? state.settings.mailer : 'outlookwork';
-  document.getElementById('pf-method').value = state.settings.method === 'diy' ? 'diy' : 'email';
   paintProfileHint();
 }
-// Which mail service fits the email address, and a reminder about multiple signed-in accounts.
+// Which mail service fits the email address; offered only when it differs from the one chosen.
 function suggestMailer(email) {
   const d = (email.split('@')[1] || '').toLowerCase();
   if (!d) return null;
@@ -3074,23 +3355,16 @@ function suggestMailer(email) {
 }
 function paintAccountHint() {
   const box = document.getElementById('pf-acct'), email = profile().email || '', m = state.settings.mailer, sug = suggestMailer(email);
-  let text = '';
   if (sug && sug !== m && !detailsOff()) {
     const b = el('button', { class: 'linkish', type: 'button', text: `Use ${MAILERS[sug][0]}` });
     b.addEventListener('click', () => { state.settings.mailer = sug; save(); renderProfile(); painters.forEach(f => f()); });
     const kind = { gmail: 'a Gmail', outlook: 'an Outlook.com', outlookwork: 'a school' }[sug];
     return box.replaceChildren(`${email} looks like ${kind} address. `, b);
   }
-  if (m === 'gmail') text = email ? `Drafts open in the Gmail account for ${email}, if you’re signed in to it.` : 'Add your email above so drafts open in the right Gmail account.';
-  else if (m === 'outlook' || m === 'outlookwork') text = 'Drafts open in whichever Outlook account this browser is signed in to. If you use more than one, check the From line before sending.';
-  else text = 'Drafts open in your computer’s default mail app, from its default account.';
-  box.replaceChildren(text);
+  box.replaceChildren();
 }
 function paintProfileHint() {
   paintAccountHint();
-  const p = profile(), have = [p.name && 'name', p.email && 'email', p.city && 'city'].filter(Boolean);
-  document.getElementById('profileHint').textContent = isLocked() || needsPass() ? ''
-    : (!p.name || !p.email ? '· add your name and email to finish the drafts' : `· ${have.join(', ')} ${vaultOn() ? 'saved, encrypted' : 'kept for this visit only'}`);
 }
 
 // The encryption panel at the top of "Your details": set a passphrase, unlock, lock, change or turn off.
@@ -3121,8 +3395,10 @@ function eyeSvg(shown) {
   s.innerHTML = '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>' + (shown ? '<path d="M3 3l18 18"/>' : '');
   return s;
 }
+let saveOpen = false; // the "Save my info for next time" box is ticked, showing the passphrase field
 function openVault() {
-  document.getElementById('step2').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  if (!vaultOn() && !saveOpen) { saveOpen = true; renderVault(); }
+  document.getElementById('vaultBox').scrollIntoView({ behavior: 'smooth', block: 'center' });
   setTimeout(() => { const f = document.getElementById('vp-pass') || document.getElementById('vp-new'); if (f) f.focus(); }, 350);
 }
 // A new-passphrase field with a Show toggle and a strength hint. The button (or Enter) asks once to
@@ -3160,6 +3436,9 @@ function renderVault() {
   const busy = (on, text) => { box.querySelectorAll('button, input, select').forEach(b => { b.disabled = on; }); out.className = 'vmsg'; out.textContent = text || ''; };
   const fail = text => { busy(false); out.className = 'vmsg bad'; out.textContent = text; };
   box.className = 'vault' + (isLocked() ? ' locked' : '');
+  // Locked: the unlock box sits above the hidden form. Otherwise the save option sits under the fields.
+  const form = document.getElementById('profileForm');
+  if (isLocked()) { if (box.nextElementSibling !== form) form.before(box); } else if (form.nextElementSibling !== box) form.after(box);
   // Details an older version saved without encryption can be deleted instead of encrypted.
   const dropHeld = () => {
     const b = el('button', { class: 'btn', type: 'button', text: 'Delete them instead' });
@@ -3169,15 +3448,28 @@ function renderVault() {
   if (!cryptoOk()) return fill(
     el('p', { text: heldPlain
       ? 'Details from an earlier visit are saved in this browser without encryption, and encryption isn’t available in this browser view. Delete them, or open the tracker in a current browser to encrypt them.'
-      : 'Encryption isn’t available in this browser view, so your details are kept only until you close or reload this page. Nothing personal is saved.' }),
+      : 'Your info is kept until you close or reload this page. Saving it for next time isn’t available in this browser view.' }),
     heldPlain ? el('div', { class: 'vrow' }, dropHeld()) : null);
 
   if (!vaultOn()) {
-    const ui = newPassUI('Passphrase', 'Encrypt my details', async (pass, clear) => {
-      busy(true, 'Encrypting…');
-      try { await enableVault(pass); clear(); afterVaultChange(); toast('Your details are encrypted.'); play('done'); }
-      catch (e) { fail('Encryption failed in this browser. Your details were left as they were.'); }
+    const ui = newPassUI('Passphrase', heldPlain ? 'Encrypt my details' : 'Save', async (pass, clear) => {
+      busy(true, 'Saving…');
+      try { await enableVault(pass); clear(); saveOpen = false; afterVaultChange(); toast(heldPlain ? 'Your details are encrypted.' : 'Saved for next time.'); play('done'); }
+      catch (e) { fail('Saving failed in this browser. Your info is still here for this visit.'); }
     }, fail);
+    if (!heldPlain) {
+      const tog = el('input', { type: 'checkbox', id: 'vp-save' });
+      tog.checked = saveOpen;
+      tog.addEventListener('change', () => {
+        saveOpen = tog.checked; renderVault();
+        if (saveOpen) { const f = document.getElementById('vp-new'); if (f) f.focus(); } else document.getElementById('vp-save').focus();
+      });
+      box.className = 'vault vsave' + (saveOpen ? ' open' : '');
+      return fill(
+        el('label', { class: 'vtoggle', for: 'vp-save' }, tog, el('span', { text: 'Save my info for next time' })),
+        saveOpen ? el('p', { text: 'Choose a passphrase. Next time, type it to fill your info back in. It’s encrypted in this browser and never sent anywhere.' }) : null,
+        saveOpen ? ui.row : null, saveOpen ? ui.meter : null, saveOpen ? ui.confirm : null, out);
+    }
     box.className = 'vault locked';
     fill(
       heldPlain ? el('h3', { text: 'Encrypt the details you saved before' }) : null,
@@ -3193,8 +3485,8 @@ function renderVault() {
       el('p', { text: 'Without the passphrase, the encrypted details can’t be opened by anyone. Erasing them removes your name, contact details, listing links and notes from this browser. Statuses and dates stay.' }),
       el('button', { class: 'btn danger', type: 'button', id: 'vp-erase', text: 'Erase encrypted details' }));
     fill(
-      el('h3', { text: 'Your details are encrypted and locked' }),
-      el('p', { text: 'Unlock them to fill in request emails and see your notes and listing links. Statuses and dates stay visible while locked.' }),
+      el('h3', { text: 'Welcome back' }),
+      el('p', { text: 'Type your passphrase to fill your saved info back in, along with your notes and listing links.' }),
       el('div', { class: 'vrow' }, passField('vp-pass', 'Passphrase', 'current-password'), go),
       out, forgot, erase);
     const f = document.getElementById('vp-pass');
@@ -3229,10 +3521,10 @@ function renderVault() {
     el('button', { class: 'btn danger', type: 'button', id: 'vp-off', text: 'Yes, delete my details' }));
   const label = (AUTOLOCK.find(([v]) => v === sel.value) || AUTOLOCK[1])[1];
   fill(
-    el('h3', { text: 'Encrypted, and unlocked for now' }),
+    el('h3', { text: 'Saved for next time' }),
     el('p', { text: sel.value === '0'
-      ? 'Your details are encrypted in this browser. They lock again when you reload the page or press Lock now.'
-      : `Your details are encrypted in this browser. They lock again after ${label} without activity, when you reload the page, or when you press Lock now.` }),
+      ? 'Your info is saved in this browser, encrypted with your passphrase. It locks again when you reload the page or press Lock now.'
+      : `Your info is saved in this browser, encrypted with your passphrase. It locks again after ${label} without activity, when you reload the page, or when you press Lock now.` }),
     el('div', { class: 'vrow' }, el('div', { class: 'field' }, el('label', { class: 'eyebrow', for: 'vp-autolock', text: 'Lock after inactivity' }), sel), lockNow, change, off),
     changeRow, offRow, out);
   sel.addEventListener('change', () => { state.settings.autolock = sel.value; save(); renderVault(); });
@@ -3267,6 +3559,31 @@ addEventListener('storage', async e => {
   afterVaultChange();
   toast('Updated from another tab.');
 });
+// Leaving with info typed in but not saved: ask once whether to save it for next time. On a computer
+// the prompt appears when the mouse heads for the tabs or address bar; closing the tab before that
+// gets the browser's own "Leave site?" check instead. Progress is always saved, so it's never asked about.
+let saveAsked = false;
+const unsaved = () => cryptoOk() && !vaultOn() && !heldPlain && hasSecrets(state);
+function offerSave() {
+  if (saveAsked || !unsaved()) return;
+  saveAsked = true;
+  const yes = el('button', { class: 'btn primary', type: 'button', text: 'Save it' });
+  const no = el('button', { class: 'btn', type: 'button', text: 'No thanks' });
+  const card = el('div', { class: 'saveask', role: 'dialog', 'aria-labelledby': 'saveaskT' },
+    el('p', {}, el('b', { id: 'saveaskT', text: 'Save your info for next time?' }), el('span', { text: 'Otherwise it’s cleared when you close this page. Your progress is saved either way.' })),
+    el('div', { class: 'vrow' }, yes, no));
+  const close = () => { card.classList.add('out'); setTimeout(() => card.remove(), 200); };
+  no.addEventListener('click', close);
+  yes.addEventListener('click', () => {
+    close();
+    if (document.getElementById('view-tracker').hidden) location.hash = '#tracker';
+    setTimeout(openVault, 60);
+  });
+  document.body.append(card);
+  yes.focus({ preventScroll: true });
+}
+document.addEventListener('mouseout', e => { if (!e.relatedTarget && e.clientY <= 0) offerSave(); });
+addEventListener('beforeunload', e => { if (!saveAsked && unsaved()) { e.preventDefault(); e.returnValue = ''; } });
 // Auto-lock after the chosen stretch without clicks, keys or scrolling.
 for (const ev of ['pointerdown', 'keydown', 'scroll', 'input']) addEventListener(ev, () => { lastActive = Date.now(); }, { passive: true, capture: true });
 setInterval(() => {
@@ -3528,7 +3845,7 @@ document.getElementById('loadBackup').addEventListener('click', () => {
     save(); renderAll(); renderProfile(); paintLockBtn();
     msg.textContent = next.vault && !keepVault ? 'Backup loaded. Unlock it with the passphrase it was encrypted with.'
       : keepVault ? 'Backup loaded and encrypted with your current passphrase.'
-      : hasSecrets(next) ? 'Backup loaded. It has details that aren’t encrypted, so they’re kept only until you leave this page. Set a passphrase under Your details to keep them.'
+      : hasSecrets(next) ? 'Backup loaded. It has details that aren’t encrypted, so they’re kept only until you leave this page. Tick “Save my info for next time” under Enter your information to keep them.'
       : 'Backup loaded.';
   } catch (e) { msg.textContent = "That isn't a backup from this tracker. Copy it again and paste the whole thing."; }
 });
@@ -3674,7 +3991,7 @@ paintLockBtn();
       }).observe(src, { childList: true, characterData: true, subtree: true });
       return reel;
     };
-    const reels = ['doneCount', 'pct', 'lgDone', 'lgWait', 'lgAttn', 'lgTodo']
+    const reels = ['doneCount', 'lgDone', 'lgWait', 'lgAttn', 'lgTodo']
       .map(id => document.getElementById(id))
       .filter(el => el && el.nextElementSibling && el.nextElementSibling.classList.contains('odo'))
       .map(makeReel);
@@ -4426,10 +4743,16 @@ function lofiGroove(ctx, dest) {
       ['.h-ctas a:nth-child(1)', 'left', 900], ['.h-ctas a:nth-child(2)', 'right', 1000], ['.heist', 'scale', 250],
       ['.h-sec > .eyebrow', 'left', 0], ['.h-sec h2', 'words', 120], ['.h-sec > .lede', 'up', 380],
       ['.lc-steps', 'up', 460], ['.lc-panel', 'scale', 600],
-      ['.nb-hero', 'left', 300], ['.nb-card', 'up', 380, 90], ['.nb-admit', 'up', 300], ['.nb-src', 'fade', 200],
-      ['.db-stats', 'right', 300], ['.db-grid > div:first-child', 'left', 380], ['.db-grid > div:last-child', 'right', 500],
+      ['.st-lead', 'blur', 250], ['.st-body', 'up', 350], ['.st-harm', 'up', 200, 110], ['.st-end', 'up', 200],
+      ['.nb-hero', 'left', 300], ['.nb-card', 'up', 380, 90], ['.nb-admit', 'up', 300],
+      ['.fx-row', 'up', 300, 120], ['.fx-end', 'up', 300], ['.src', 'fade', 100],
       ['.h-cta', 'scale', 0], ['.h-cta .eyebrow', 'down', 250], ['.h-cta h2', 'words', 350], ['.h-cta p', 'blur', 750],
       ['.h-cta li', 'right', 850, 130], ['.h-foot', 'fade', 100],
+    ],
+    policy: [
+      ['.h-hero .eyebrow', 'letters', 0], ['.h-hero h1', 'words', 140], ['.h-hero-text > p', 'blur', 650], ['.h-ctas a', 'left', 900],
+      ['.h-sec > .eyebrow', 'left', 0], ['.h-sec h2', 'words', 120], ['.h-sec > .lede', 'up', 380], ['.db-modebar', 'up', 260],
+      ['.pv', 'up', 200], ['.ca-claim', 'up', 200], ['.ca-point', 'up', 200, 110], ['.ca-card', 'up', 200, 130], ['.ca-split', 'up', 200], ['.ca-resp li', 'up', 200, 110], ['.src', 'fade', 100], ['.db-stats', 'right', 300], ['.db-grid > div:first-child', 'left', 380], ['.db-grid > div:last-child', 'right', 500], ['.h-foot', 'fade', 100],
     ],
     // Resources is long, so its entrances are quick (see the #view-resources timing in the CSS).
     resources: [
@@ -4441,7 +4764,7 @@ function lofiGroove(ctx, dest) {
       ['.h-cta li', 'right', 300, 60], ['.h-foot', 'fade', 50],
     ],
     contact: [
-      ['.ct > div > .eyebrow', 'letters', 0], ['.ct > div > h2', 'words', 120], ['.ct > div > .lede', 'up', 480],
+      ['.ct > div > .eyebrow', 'letters', 0], ['.ct > div > h1', 'words', 120], ['.ct > div > .lede', 'up', 480],
       ['.about', 'left', 700], ['.ct form label', 'right', 300, 110], ['.ct form button', 'scale', 720],
     ],
   };
@@ -4497,6 +4820,44 @@ function lofiGroove(ctx, dest) {
   addEventListener('viewshow', e => play(e.detail));
   addEventListener('resize', onScroll);
   const cur = document.querySelector('.view:not([hidden])'); if (cur) play(cur.id.replace('view-', ''));
+})();
+</script>
+<script>
+
+// Policy hero: as the mouse moves, the site's four shapes (ball, dome, diamond, block) pop up
+// along its path with a bounce and a spin, then fall away. Mouse only; off for reduced motion.
+(() => {
+  const hero = document.querySelector('#view-policy .h-hero');
+  if (!hero || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const layer = document.createElement('div');
+  layer.className = 'trail'; layer.setAttribute('aria-hidden', 'true');
+  hero.prepend(layer);
+  const KINDS = ['t-dom', 't-sub', 't-arb', 't-blk'], GAP = 95, MAX = 16;
+  let last = null, k = 0, live = 0;
+  hero.addEventListener('pointermove', e => {
+    if (e.pointerType !== 'mouse') return;
+    const r = hero.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+    if (last && Math.hypot(x - last[0], y - last[1]) < GAP) return;
+    const dx = last ? x - last[0] : 0;
+    last = [x, y];
+    if (live >= MAX) return;
+    const s = 14 + Math.random() * 10, spin = (Math.random() < .5 ? -1 : 1) * (160 + Math.random() * 120), drift = dx * .6 + (Math.random() - .5) * 40, fall = 140 + Math.random() * 120;
+    const el = document.createElement('i');
+    el.className = KINDS[k++ % KINDS.length]; el.style.setProperty('--s', s.toFixed(1) + 'px');
+    layer.append(el); live++;
+    const at = (tx, ty, sc, rot) => `translate(${tx}px, ${ty}px) rotate(${rot}deg) scale(${sc})`;
+    // Pop: overshoot to 1.4x, squash back, settle, all while spinning; then fall.
+    const out = 'cubic-bezier(.2, .8, .3, 1)';
+    el.animate([
+      { transform: at(x, y, 0, 0), opacity: 1, easing: out },
+      { transform: at(x, y - 22, 1.4, spin * .45), opacity: 1, offset: .14, easing: 'ease-in-out' },
+      { transform: at(x, y - 14, .86, spin * .7), opacity: 1, offset: .24, easing: 'ease-in-out' },
+      { transform: at(x, y - 17, 1.08, spin * .85), opacity: 1, offset: .32, easing: 'ease-in-out' },
+      { transform: at(x, y - 16, 1, spin), opacity: 1, offset: .40, easing: 'cubic-bezier(.55, 0, .9, .4)' },
+      { transform: at(x + drift, y + fall, .85, spin * 2.2), opacity: 0 },
+    ], { duration: 1600 + Math.random() * 300, fill: 'forwards' }).finished.finally(() => { el.remove(); live--; });
+  });
+  hero.addEventListener('pointerleave', () => { last = null; });
 })();
 </script>
 </body></html>
